@@ -19,17 +19,24 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { SONG_REQUEST_LIMIT } from "@/lib/request-window";
 import type { SongRequestRecord, SpotifyTrack } from "@/types/spotify";
 
 const REQUEST_GUIDELINES = [
-  "하루에 한 곡만 신청할 수 있어요.",
-  "신청 한도는 매일 오전 7시에 초기화돼요.",
-  "오늘 이미 신청된 노래는 다시 신청할 수 없어요.",
+  `신청 구간마다 최대 ${SONG_REQUEST_LIMIT}곡을 신청할 수 있어요.`,
+  "신청 한도는 한국 시간으로 매일 오전 5시와 오후 3시에 초기화돼요.",
+  "이번 구간에 이미 신청된 노래는 다시 신청할 수 없어요.",
   "모든 노래는 검토 후에 재생돼요.",
   "19세 이용가로 분류된 노래는 신청할 수 없어요.",
   "학교에서 재생하기 어려운 노래는 신청해도 반려될 수 있어요.",
 ];
 const SEARCH_PAGE_SIZE = 10;
+
+type SongRequestState = {
+  requests: SongRequestRecord[];
+  requestedTrackIds: string[];
+  limitResetsAt: string;
+};
 
 export function MusicDiscovery() {
   const { user, profile } = useAuth();
@@ -43,50 +50,47 @@ export function MusicDiscovery() {
   const [requesting, setRequesting] = useState("");
   const [confirmationTrack, setConfirmationTrack] =
     useState<SpotifyTrack | null>(null);
-  const [requestState, setRequestState] = useState<{
-    uid: string;
-    request: SongRequestRecord | null;
-    requestedTrackIds: string[];
-    limitResetsAt: string;
-  } | null>(null);
+  const [requestState, setRequestState] = useState<(SongRequestState & { uid: string }) | null>(null);
   const [message, setMessage] = useState("");
   const [completedQuery, setCompletedQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const latestQuery = useRef("");
   const resultsSectionRef = useRef<HTMLElement | null>(null);
-  const todayRequest =
-    requestState && requestState.uid === user?.uid
-      ? requestState.request
-      : null;
-  const limitResetsAt =
-    requestState && requestState.uid === user?.uid
-      ? requestState.limitResetsAt
-      : null;
-  const requestedTrackIds = new Set(
-    requestState && requestState.uid === user?.uid
-      ? requestState.requestedTrackIds
-      : [],
-  );
+  const currentRequestState = requestState?.uid === user?.uid ? requestState : null;
+  const requests = currentRequestState?.requests ?? [];
+  const remainingRequests = SONG_REQUEST_LIMIT - requests.length;
+  const limitReached = remainingRequests <= 0;
+  const requestedTrackIds = new Set(currentRequestState?.requestedTrackIds);
 
   useEffect(() => {
-    if (!user) return;
-    authenticatedFetch(user, "/api/song-requests")
-      .then(async (response) => {
-        if (!response.ok) return;
-        const data = (await response.json()) as {
-          request: SongRequestRecord | null;
-          requestedTrackIds: string[];
-          limitResetsAt: string;
-        };
-        setRequestState({
-          uid: user.uid,
-          request: data.request,
-          requestedTrackIds: data.requestedTrackIds,
-          limitResetsAt: data.limitResetsAt,
+    if (!user || requesting) return;
+    const { uid } = user;
+    const controller = new AbortController();
+    let timer: number | undefined;
+
+    const refreshRequests = async () => {
+      try {
+        const response = await authenticatedFetch(user, "/api/song-requests", {
+          signal: controller.signal,
         });
-      })
-      .catch(() => undefined);
-  }, [user]);
+        if (response.status >= 500) throw new Error("SONG_REQUEST_REFRESH_FAILED");
+        if (!response.ok) return;
+        const data = (await response.json()) as SongRequestState & { resetsInMs: number };
+        if (controller.signal.aborted) return;
+        setRequestState({ ...data, uid });
+        timer = window.setTimeout(refreshRequests, Math.max(250, data.resetsInMs));
+      } catch {
+        if (!controller.signal.aborted)
+          timer = window.setTimeout(refreshRequests, 10_000);
+      }
+    };
+
+    void refreshRequests();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [user, requesting]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -230,7 +234,8 @@ export function MusicDiscovery() {
   async function requestTrack(track: SpotifyTrack) {
     if (
       !user ||
-      todayRequest ||
+      limitReached ||
+      requesting ||
       track.explicit ||
       requestedTrackIds.has(track.id)
     )
@@ -242,45 +247,20 @@ export function MusicDiscovery() {
         method: "POST",
         body: JSON.stringify({ trackId: track.id }),
       });
-      const data = (await response.json()) as {
-        request?: SongRequestRecord;
-        error?: string;
-        limitResetsAt?: string;
-        duplicateTrackId?: string;
-      };
-      if (!response.ok || !data.request) {
+      const data = (await response.json()) as Partial<SongRequestState> & { error?: string };
+      if (data.requests && data.requestedTrackIds && data.limitResetsAt) {
+        setRequestState({
+          uid: user.uid,
+          requests: data.requests,
+          requestedTrackIds: data.requestedTrackIds,
+          limitResetsAt: data.limitResetsAt,
+        });
+        setConfirmationTrack(null);
+      }
+      if (!response.ok) {
         setMessage(data.error ?? "노래를 신청하지 못했어요.");
-        if (data.duplicateTrackId) {
-          setRequestState((current) =>
-            current?.uid === user.uid
-              ? {
-                  ...current,
-                  requestedTrackIds: [
-                    ...new Set([
-                      ...current.requestedTrackIds,
-                      data.duplicateTrackId!,
-                    ]),
-                  ],
-                }
-              : current,
-          );
-          setConfirmationTrack(null);
-        }
-        if (data.limitResetsAt)
-          setRequestState({
-            uid: user.uid,
-            request: data.request ?? null,
-            requestedTrackIds: [...requestedTrackIds],
-            limitResetsAt: data.limitResetsAt,
-          });
         return;
       }
-      setRequestState({
-        uid: user.uid,
-        request: data.request,
-        requestedTrackIds: [...new Set([...requestedTrackIds, track.id])],
-        limitResetsAt: data.request.limitResetsAt,
-      });
       setConfirmationTrack(null);
       setMessage("신청곡을 방송부에 전달했어요.");
     } catch {
@@ -362,7 +342,7 @@ export function MusicDiscovery() {
                 이제 신청해 보세요.
               </h1>
               <p className="mt-4 text-sm leading-6 text-white/75 sm:text-base">
-                Spotify에서 노래를 검색하고, 듣고 싶은 한 곡을 방송부에
+                Spotify에서 노래를 검색하고, 듣고 싶은 곡을 방송부에
                 보내보세요.
               </p>
             </div>
@@ -403,23 +383,26 @@ export function MusicDiscovery() {
               ))}
             </ul>
           </section>
-          {todayRequest && (
-            <section className="ios-pop mt-6 flex flex-col gap-4 rounded-2xl border border-[#1ed760]/30 bg-[#1ed760]/10 p-4 sm:flex-row sm:items-center">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#1ed760] text-black">
-                <Check size={22} strokeWidth={2.8} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[#1ed760]">
-                  오늘 신청 완료
-                </p>
-                <h2 className="mt-1 truncate font-bold">
-                  {todayRequest.name} · {todayRequest.artists}
-                </h2>
-                <p className="mt-1 text-xs text-white/55">
-                  {formatReset(limitResetsAt)} 다시 신청할 수 있어요.
-                </p>
-              </div>
-              <StatusBadge status={todayRequest.status} />
+          {currentRequestState && (
+            <section className="ios-pop mt-6 rounded-2xl border border-[#1ed760]/30 bg-[#1ed760]/10 p-4">
+              <h2 className="text-sm font-bold text-[#1ed760]">
+                남은 신청 {remainingRequests}곡 / {SONG_REQUEST_LIMIT}곡
+              </h2>
+              <p className="mt-1 text-xs text-white/55">
+                {formatReset(currentRequestState.limitResetsAt)} 신청 한도가 초기화돼요.
+              </p>
+              {requests.length > 0 && (
+                <ul className="mt-3 space-y-2">
+                  {requests.map((request) => (
+                    <li key={request.id} className="flex items-center justify-between gap-3">
+                      <span className="truncate text-sm font-bold">
+                        {request.name} · {request.artists}
+                      </span>
+                      <StatusBadge status={request.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
           {message && (
@@ -476,9 +459,8 @@ export function MusicDiscovery() {
               ) : results.length ? (
                 <div className="space-y-1">
                   {results.map((track, index) => {
-                    const requestedThis =
-                      todayRequest?.spotifyTrackId === track.id;
-                    const alreadyRequested = requestedTrackIds.has(track.id);
+                    const requestedThis = requests.some((request) => request.spotifyTrackId === track.id);
+                    const alreadyRequested = requestedThis || requestedTrackIds.has(track.id);
                     const unavailable = track.explicit || alreadyRequested;
                     return (
                       <article
@@ -529,7 +511,7 @@ export function MusicDiscovery() {
                             </span>
                           ) : alreadyRequested ? (
                             <span className="mt-1 block text-[10px] font-bold text-[#a7a7a7]">
-                              오늘 이미 신청된 곡
+                              이번 구간에 이미 신청된 곡
                             </span>
                           ) : (
                             <a
@@ -548,7 +530,7 @@ export function MusicDiscovery() {
                         <button
                           onClick={() => setConfirmationTrack(track)}
                           disabled={
-                            Boolean(todayRequest) ||
+                            limitReached ||
                             requesting !== "" ||
                             unavailable
                           }
@@ -556,17 +538,19 @@ export function MusicDiscovery() {
                             track.explicit
                               ? `${track.name}은 19세 이용가라 신청할 수 없음`
                               : alreadyRequested
-                                ? `${track.name}은 오늘 이미 신청됨`
+                                ? `${track.name}은 이번 구간에 이미 신청됨`
                                 : `${track.name} 신청`
                           }
                           title={
                             track.explicit
                               ? "19세 이용가 곡은 신청할 수 없어요."
                               : alreadyRequested
-                                ? "오늘 이미 신청된 곡이에요."
-                                : "노래 신청"
+                                ? "이번 구간에 이미 신청된 곡이에요."
+                                : limitReached
+                                  ? "이번 신청 한도를 모두 사용했어요."
+                                  : "노래 신청"
                           }
-                          className={`grid size-10 place-items-center rounded-full border disabled:cursor-not-allowed ${requestedThis ? "border-[#1ed760] bg-[#1ed760] text-black" : track.explicit ? "border-red-400/20 bg-red-500/10 text-red-300" : alreadyRequested || todayRequest ? "border-white/10 text-white/25" : "border-[#727272] text-[#d7d7d7] hover:scale-105 hover:border-white hover:text-white"}`}
+                          className={`grid size-10 place-items-center rounded-full border disabled:cursor-not-allowed ${requestedThis ? "border-[#1ed760] bg-[#1ed760] text-black" : track.explicit ? "border-red-400/20 bg-red-500/10 text-red-300" : alreadyRequested || limitReached ? "border-white/10 text-white/25" : "border-[#727272] text-[#d7d7d7] hover:scale-105 hover:border-white hover:text-white"}`}
                         >
                           {requesting === track.id ? (
                             <LoaderCircle size={17} className="animate-spin" />
@@ -704,10 +688,6 @@ function RequestConfirmation({
             </p>
           </div>
         </div>
-        <p className="mt-4 text-xs leading-5 text-white/50">
-          신청 후에는 오늘 오전 7시 기준 신청 구간이 끝날 때까지 다른 곡을
-          신청할 수 없어요.
-        </p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -782,8 +762,7 @@ function formatDuration(durationMs: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function formatReset(value: string | null) {
-  if (!value) return "다음 오전 7시에";
+function formatReset(value: string) {
   return (
     new Intl.DateTimeFormat("ko-KR", {
       month: "long",

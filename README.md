@@ -65,7 +65,7 @@ QUEUE_SIGNING_SECRET=
 
 입장 권한은 3분 동안 유지되고 사이트를 열어 둔 동안 45초마다 자동 갱신됩니다. 비활성 이용자의 자리는 만료 후 자동 반환됩니다. Redis 연결 정보 없이 대기열만 활성화하면 보호를 위해 입장을 차단하므로, 환경 변수를 모두 등록한 뒤 활성화해야 합니다.
 
-Spotify 검색과 신청 API는 Firebase 학교 계정 인증을 다시 검증합니다. 신청 한도는 한국 시간 오전 7시부터 다음 날 오전 7시까지 사용자당 한 곡이며, 서버에서 중복 문서 생성을 차단합니다. 관리자 웹 플레이어를 사용하려면 Spotify Developer Dashboard에 `SPOTIFY_REDIRECT_URI`를 Redirect URI로 정확히 등록하고 Spotify Premium 계정을 연결해야 합니다. 운영 환경의 예시는 `https://dpon.dpsteam.kr/api/admin/spotify/callback`입니다.
+Spotify 검색과 신청 API는 Firebase 학교 계정 인증을 다시 검증합니다. 한국 시간으로 매일 오전 5시와 오후 3시에 신청 한도가 초기화됩니다. 각 구간에 사용자당 최대 세 곡을 신청할 수 있으며, 서버에서 같은 구간의 중복곡 신청을 차단합니다. 관리자 웹 플레이어를 사용하려면 Spotify Developer Dashboard에 `SPOTIFY_REDIRECT_URI`를 Redirect URI로 정확히 등록하고 Spotify Premium 계정을 연결해야 합니다. 운영 환경의 예시는 `https://dpon.dpsteam.kr/api/admin/spotify/callback`입니다.
 
 홈의 급식과 시간표는 NEIS 교육정보 Open API를 사용합니다. 동평중학교 급식은 학교 코드로 고정하며, 시간표는 인증된 사용자의 온보딩 학년·반을 서버에서 읽어 조회합니다. 기본 인증키가 서버 코드에 포함되어 있고, 필요하면 `NEIS_API_KEY`로 교체할 수 있습니다.
 

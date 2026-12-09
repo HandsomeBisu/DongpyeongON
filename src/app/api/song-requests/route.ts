@@ -1,8 +1,8 @@
-import { FieldPath, FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { z } from "zod";
 import { apiError, verifyOnboardedApiRequest } from "@/lib/api-auth";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { getSongRequestWindow } from "@/lib/request-window";
+import { getSongRequestWindow, SONG_REQUEST_LIMIT } from "@/lib/request-window";
 import { getSpotifyTrack, SpotifyApiError } from "@/lib/spotify";
 
 const requestSchema = z.object({
@@ -21,15 +21,37 @@ function serialize(data: FirebaseFirestore.DocumentData, id: string) {
   };
 }
 
+function userRequestReferences(
+  collection: FirebaseFirestore.CollectionReference,
+  window: ReturnType<typeof getSongRequestWindow>,
+  uid: string,
+) {
+  const slots = Array.from({ length: SONG_REQUEST_LIMIT }, (_, index) =>
+    collection.doc(`${window.key}_${uid}_${index + 1}`),
+  );
+  const legacy = window.legacyKeys.map((key) => collection.doc(`${key}_${uid}`));
+  return [...slots, ...legacy];
+}
+
+function requestsInWindow(
+  documents: FirebaseFirestore.DocumentSnapshot[],
+  window: ReturnType<typeof getSongRequestWindow>,
+) {
+  return documents.filter((document) => {
+    const createdAt = document.get("createdAt");
+    return createdAt instanceof Timestamp &&
+      createdAt.toMillis() >= window.start.getTime() &&
+      createdAt.toMillis() < window.end.getTime();
+  });
+}
+
 async function requestedTrackIdsForWindow(
   collection: FirebaseFirestore.CollectionReference,
-  windowKey: string,
+  window: ReturnType<typeof getSongRequestWindow>,
 ) {
-  const prefix = `${windowKey}_`;
   const snapshot = await collection
-    .orderBy(FieldPath.documentId())
-    .startAt(prefix)
-    .endBefore(`${prefix}\uf8ff`)
+    .where("createdAt", ">=", Timestamp.fromDate(window.start))
+    .where("createdAt", "<", Timestamp.fromDate(window.end))
     .select("spotifyTrackId")
     .get();
   return [
@@ -45,18 +67,18 @@ export async function GET(request: Request) {
   try {
     const { user } = await verifyOnboardedApiRequest(request);
     const window = getSongRequestWindow();
-    const id = `${window.key}_${user.uid}`;
-    const collection = getAdminDb().collection("songRequests");
-    const [snapshot, requestedTrackIds] = await Promise.all([
-      collection.doc(id).get(),
-      requestedTrackIdsForWindow(collection, window.key),
+    const database = getAdminDb();
+    const collection = database.collection("songRequests");
+    const [documents, requestedTrackIds] = await Promise.all([
+      database.getAll(...userRequestReferences(collection, window, user.uid)),
+      requestedTrackIdsForWindow(collection, window),
     ]);
+    const requests = requestsInWindow(documents, window);
     return Response.json({
-      request: snapshot.exists
-        ? serialize(snapshot.data() ?? {}, snapshot.id)
-        : null,
+      requests: requests.map((document) => serialize(document.data() ?? {}, document.id)),
       requestedTrackIds,
       limitResetsAt: window.end.toISOString(),
+      resetsInMs: window.end.getTime() - Date.now(),
     });
   } catch (error) {
     return apiError(error);
@@ -72,23 +94,6 @@ export async function POST(request: Request) {
         { error: "올바른 곡을 선택해 주세요." },
         { status: 400 },
       );
-    const window = getSongRequestWindow();
-    const id = `${window.key}_${user.uid}`;
-    const database = getAdminDb();
-    const collection = database.collection("songRequests");
-    const reference = collection.doc(id);
-
-    const existing = await reference.get();
-    if (existing.exists)
-      return Response.json(
-        {
-          error: "오늘은 이미 한 곡을 신청했어요.",
-          request: serialize(existing.data() ?? {}, existing.id),
-          limitResetsAt: window.end.toISOString(),
-        },
-        { status: 409 },
-      );
-
     const track = await getSpotifyTrack(parsed.data.trackId);
     if (track.explicit)
       return Response.json(
@@ -96,19 +101,12 @@ export async function POST(request: Request) {
         { status: 422 },
       );
 
-    const requestedTrackIds = await requestedTrackIdsForWindow(
-      collection,
-      window.key,
-    );
-    if (requestedTrackIds.includes(track.id))
-      return Response.json(
-        {
-          error: "이 노래는 오늘 이미 신청되었어요. 다른 노래를 선택해 주세요.",
-          duplicateTrackId: track.id,
-        },
-        { status: 409 },
-      );
-
+    const now = new Date();
+    const window = getSongRequestWindow(now);
+    const database = getAdminDb();
+    const collection = database.collection("songRequests");
+    const references = userRequestReferences(collection, window, user.uid);
+    const requestedTrackIds = await requestedTrackIdsForWindow(collection, window);
     const requestedByName =
       typeof profile.name === "string"
         ? profile.name
@@ -130,8 +128,8 @@ export async function POST(request: Request) {
       status: "pending",
       windowKey: window.key,
       limitResetsAt: Timestamp.fromDate(window.end),
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
+      createdAt: Timestamp.fromDate(now),
+      updatedAt: Timestamp.fromDate(now),
     };
 
     const trackLock = database
@@ -139,54 +137,45 @@ export async function POST(request: Request) {
       .doc(`${window.key}_${track.id}`);
     const transactionResult = await database.runTransaction(
       async (transaction) => {
-        const currentRequest = await transaction.get(reference);
-        if (currentRequest.exists)
-          return {
-            status: "user-exists" as const,
-            data: currentRequest.data() ?? {},
-          };
+        // Read every slot before choosing one so concurrent requests share the same limit.
+        const documents = await transaction.getAll(...references);
+        const requests = requestsInWindow(documents, window)
+          .map((document) => serialize(document.data() ?? {}, document.id));
+        if (requests.length >= SONG_REQUEST_LIMIT)
+          return { error: `이번 신청 한도인 ${SONG_REQUEST_LIMIT}곡을 모두 사용했어요.`, requests };
+
         const currentTrackLock = await transaction.get(trackLock);
-        if (currentTrackLock.exists) return { status: "track-exists" as const };
+        if (currentTrackLock.exists || requestedTrackIds.includes(track.id))
+          return {
+            error: "이번 구간에 이미 신청된 노래예요. 다른 노래를 선택해 주세요.",
+            requests,
+            trackTaken: true,
+          };
+
+        const slot = documents.slice(0, SONG_REQUEST_LIMIT).find((document) => !document.exists);
+        if (!slot) throw new Error("SONG_REQUEST_SLOT_UNAVAILABLE");
+        const reference = slot.ref;
         transaction.create(reference, songRequest);
         transaction.create(trackLock, {
-          requestId: id,
+          requestId: reference.id,
           spotifyTrackId,
           windowKey: window.key,
           createdAt: FieldValue.serverTimestamp(),
         });
-        return { status: "created" as const };
+        return { requests: [...requests, serialize(songRequest, reference.id)], trackTaken: true };
       },
     );
 
-    if (transactionResult.status === "user-exists")
-      return Response.json(
-        {
-          error: "오늘은 이미 한 곡을 신청했어요.",
-          request: serialize(transactionResult.data, id),
-          limitResetsAt: window.end.toISOString(),
-        },
-        { status: 409 },
-      );
-    if (transactionResult.status === "track-exists")
-      return Response.json(
-        {
-          error: "이 노래는 오늘 이미 신청되었어요. 다른 노래를 선택해 주세요.",
-          duplicateTrackId: track.id,
-        },
-        { status: 409 },
-      );
-
     return Response.json(
       {
-        request: {
-          ...songRequest,
-          id,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          limitResetsAt: window.end.toISOString(),
-        },
+        error: transactionResult.error,
+        requests: transactionResult.requests,
+        requestedTrackIds: transactionResult.trackTaken
+          ? [...new Set([...requestedTrackIds, track.id])]
+          : requestedTrackIds,
+        limitResetsAt: window.end.toISOString(),
       },
-      { status: 201 },
+      { status: transactionResult.error ? 409 : 201 },
     );
   } catch (error) {
     if (error instanceof SpotifyApiError)

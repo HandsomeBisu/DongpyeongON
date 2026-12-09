@@ -84,6 +84,12 @@ button:not(:disabled) {
   backdrop-filter: blur(28px) saturate(180%);
 }
 
+@keyframes intermission-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes ios-enter {
   from {
     opacity: 0;

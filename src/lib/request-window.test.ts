@@ -2,16 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getSongRequestWindow } from "./request-window";
 
 describe("getSongRequestWindow", () => {
-  it("오전 7시 직전에는 전날 신청 구간을 사용한다", () => {
-    const window = getSongRequestWindow(new Date("2026-09-12T21:59:59.000Z"));
-    expect(window.key).toBe("2026-09-12");
-    expect(window.end.toISOString()).toBe("2026-09-12T22:00:00.000Z");
-  });
-
-  it("오전 7시에 새로운 신청 구간을 시작한다", () => {
-    const window = getSongRequestWindow(new Date("2026-09-12T22:00:00.000Z"));
-    expect(window.key).toBe("2026-09-13");
-    expect(window.start.toISOString()).toBe("2026-09-12T22:00:00.000Z");
-    expect(window.end.toISOString()).toBe("2026-09-13T22:00:00.000Z");
+  it.each([
+    ["오전 5시 직전", "2026-12-31T19:59:59.999Z", "2026-12-31T15", "2026-12-31T06:00:00.000Z", "2026-12-31T20:00:00.000Z", ["2026-12-31"]],
+    ["오전 5시", "2026-12-31T20:00:00.000Z", "2027-01-01T05", "2026-12-31T20:00:00.000Z", "2027-01-01T06:00:00.000Z", ["2026-12-31", "2027-01-01"]],
+    ["오후 3시 직전", "2027-01-01T05:59:59.999Z", "2027-01-01T05", "2026-12-31T20:00:00.000Z", "2027-01-01T06:00:00.000Z", ["2026-12-31", "2027-01-01"]],
+    ["오후 3시", "2027-01-01T06:00:00.000Z", "2027-01-01T15", "2027-01-01T06:00:00.000Z", "2027-01-01T20:00:00.000Z", ["2027-01-01"]],
+  ])("%s의 신청 구간을 계산한다", (_, now, key, start, end, legacyKeys) => {
+    const window = getSongRequestWindow(new Date(now));
+    expect(window).toEqual({ key, start: new Date(start), end: new Date(end), legacyKeys });
   });
 });

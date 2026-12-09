@@ -4,9 +4,22 @@ import Image from "next/image";
 import Script from "next/script";
 import { Expand, ListMusic, Minimize2, Music2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { canSkipAfterHalf, isNearVideoEnd, watchedTimeBetween, type PlaybackSample } from "@/lib/youtube-playback";
+import { SONG_REQUEST_LIMIT } from "@/lib/request-window";
+import {
+  canSkipAfterHalf,
+  getIntermissionKind,
+  INTERMISSION_DURATION_MS,
+  isNearVideoEnd,
+  watchedTimeBetween,
+  type PlaybackSample,
+} from "@/lib/youtube-playback";
 import type { SongRequestRecord } from "@/types/spotify";
 import type { YouTubePlayer } from "@/types/youtube-iframe";
+
+type Intermission = {
+  next: SongRequestRecord;
+  kind: ReturnType<typeof getIntermissionKind>;
+};
 
 export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongRequestRecord[]; onTrackCompleted: (requestId: string) => Promise<boolean> }) {
   const shellRef = useRef<HTMLElement | null>(null);
@@ -18,6 +31,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
   const completedRef = useRef(onTrackCompleted);
   const currentRef = useRef<SongRequestRecord | null>(null);
   const endingRef = useRef(false);
+  const completedTracksRef = useRef(0);
   const intermissionTimerRef = useRef<number | null>(null);
   const skipNoticeTimerRef = useRef<number | null>(null);
   const watchedSecondsRef = useRef(0);
@@ -26,7 +40,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
   const [sdkReady, setSdkReady] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const [current, setCurrent] = useState<SongRequestRecord | null>(null);
-  const [upNext, setUpNext] = useState<SongRequestRecord | null>(null);
+  const [intermission, setIntermission] = useState<Intermission | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -97,7 +111,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
     setSkipNotice(false);
     currentRef.current = request;
     setCurrent(request);
-    setUpNext(null);
+    setIntermission(null);
     setPosition(0);
     setDuration(0);
     setMessage("");
@@ -115,13 +129,14 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
     setSkipNotice(false);
     setPosition(0);
     setDuration(0);
-    setUpNext(next);
+    completedTracksRef.current += 1;
+    setIntermission({ next, kind: getIntermissionKind(completedTracksRef.current) });
     intermissionTimerRef.current = window.setTimeout(() => {
       intermissionTimerRef.current = null;
       const queued = queueRef.current.find((item) => item.id === next.id && item.youtubeVideoId);
       if (queued) playRequest(queued);
-      else { setUpNext(null); setMessage("다음 곡을 재생 목록에서 찾을 수 없어요."); }
-    }, 5_000);
+      else { setIntermission(null); setMessage("다음 곡을 재생 목록에서 찾을 수 없어요."); }
+    }, INTERMISSION_DURATION_MS);
   }, [playRequest]);
 
   const finishCurrent = useCallback(async () => {
@@ -205,7 +220,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
   }, [sdkReady, finishCurrent]);
 
   useEffect(() => {
-    if (!playerReady || upNext) return;
+    if (!playerReady || intermission) return;
     const timer = window.setInterval(() => {
       const player = playerRef.current;
       if (!player) return;
@@ -224,7 +239,14 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
       }
     }, 250);
     return () => window.clearInterval(timer);
-  }, [playerReady, upNext, finishCurrent, skipNotice]);
+  }, [playerReady, intermission, finishCurrent, skipNotice]);
+
+  function playQueue() {
+    const first = queueRef.current.find((item) => item.youtubeVideoId);
+    if (!first) return;
+    completedTracksRef.current = 0;
+    playRequest(first);
+  }
 
   function changeTrack(direction: -1 | 1) {
     if (!canControlPlayback()) return;
@@ -257,6 +279,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
   }
 
   const playableCount = queue.filter((item) => item.youtubeVideoId).length;
+  const upNext = intermission?.next;
 
   return (
     <>
@@ -267,21 +290,10 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
           <button type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? "전체화면 닫기" : "전체화면으로 보기"} className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20">{isFullscreen ? <Minimize2 size={18} /> : <Expand size={18} />}</button>
         </div>
         <div className={`flex min-h-0 flex-1 items-center justify-center ${isFullscreen ? "absolute inset-x-0 top-0 transition-[bottom] duration-500 ease-out motion-reduce:transition-none" : ""}`} style={isFullscreen ? { bottom: controlsVisible ? controlsHeight : 0 } : undefined}>
-          <div className={`relative overflow-hidden bg-black ${isFullscreen ? "h-full w-full" : "aspect-video w-full max-w-[1600px] rounded-xl"}`} aria-label="YouTube 영상 플레이어">
+          <div className={`@container relative overflow-hidden bg-black ${isFullscreen ? "h-full w-full" : "aspect-video w-full max-w-[1600px] rounded-xl"}`} aria-label="YouTube 영상 플레이어">
             <div ref={hostRef} className="pointer-events-none absolute inset-0" />
             <div aria-hidden="true" className="absolute inset-0 z-10 bg-transparent" />
-            {upNext && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center gap-3 bg-[#101820] p-3 text-white sm:gap-6 sm:p-6">
-                <div className="min-w-0 max-w-xl flex-1">
-                  <p className="text-xs font-bold tracking-[0.2em] text-[#64d2ff] sm:text-sm">DONGPYEONGON</p>
-                  <p className="mt-2 break-keep text-lg font-bold leading-tight sm:mt-4 sm:text-3xl lg:text-5xl">신청곡은 DongpyeongON 사이트에서 신청할 수 있어요.</p>
-                  <p className="mt-2 text-xs text-white/65 sm:mt-5 sm:text-base">QR코드를 스캔해 신청곡 페이지로 이동하세요.</p>
-                  <p className="mt-2 break-all text-[10px] text-[#64d2ff] sm:text-sm">dpon.dpsteam.kr/music</p>
-                  <p className="mt-3 text-xs text-white/50 sm:mt-6 sm:text-sm">5초 후 다음 곡이 재생됩니다.</p>
-                </div>
-                <Image src="/music-request-qr.svg" alt="DongpyeongON 신청곡 페이지 QR코드" width={440} height={440} unoptimized className="size-28 shrink-0 rounded-lg bg-white p-1 sm:size-48 sm:p-2 lg:size-72 xl:size-80" />
-              </div>
-            )}
+            {intermission && <PlaybackIntermission kind={intermission.kind} />}
           </div>
         </div>
         <div ref={controlsRef} inert={isFullscreen && !controlsVisible} className={isFullscreen ? `absolute inset-x-0 bottom-0 z-30 flex flex-col gap-3 bg-[#101820] px-4 py-3 transition-transform duration-500 ease-out motion-reduce:transition-none sm:px-6 sm:py-4 ${controlsVisible ? "translate-y-0" : "pointer-events-none translate-y-full"}` : "flex flex-col gap-3"}>
@@ -302,7 +314,7 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex w-40 items-center gap-2 text-white/65"><Volume2 size={17} /><input type="range" aria-label="음량" min={0} max={100} value={volume} onChange={(event) => { const next = Number(event.target.value); setVolume(next); playerRef.current?.setVolume(next); }} disabled={!playerReady} className="h-1 flex-1 accent-[#64d2ff]" /></label>
-            {!isFullscreen && <button type="button" disabled={!playerReady || !playableCount} onClick={() => { const first = queueRef.current.find((item) => item.youtubeVideoId); if (first) playRequest(first); }} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#64d2ff] px-4 text-sm font-bold text-[#101820] disabled:opacity-40"><ListMusic size={16} />목록 재생</button>}
+            {!isFullscreen && <button type="button" disabled={!playerReady || !playableCount} onClick={playQueue} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#64d2ff] px-4 text-sm font-bold text-[#101820] disabled:opacity-40"><ListMusic size={16} />목록 재생</button>}
           </div>
           {!isFullscreen && <div className="flex items-center gap-2 rounded-xl bg-white/90 px-3 py-2 text-[#171719] shadow-lg"><span className="text-xs font-semibold tracking-tight">Powered by. DPS Team</span><Image src="https://assets.dpsteam.kr/brend/D-Black.png" alt="DPS Team" width={84} height={32} className="h-5 w-auto object-contain" /></div>}
         </div>
@@ -311,6 +323,42 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
         </div>
         {isFullscreen && <div className="pointer-events-none absolute bottom-3 right-4 z-40 flex items-center gap-2 rounded-xl bg-white/90 px-3 py-2 text-[#171719] shadow-lg sm:bottom-4 sm:right-6"><span className="text-xs font-semibold tracking-tight">Powered by. DPS Team</span><Image src="https://assets.dpsteam.kr/brend/D-Black.png" alt="DPS Team" width={84} height={32} className="h-5 w-auto object-contain" /></div>}
       </section>
+    </>
+  );
+}
+
+function PlaybackIntermission({ kind }: { kind: Intermission["kind"] }) {
+  return (
+    <>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-40 h-1 bg-white/20 sm:h-1.5">
+        <div
+          className="h-full origin-left animate-[intermission-countdown_linear_both] bg-[#64d2ff] motion-reduce:[animation-timing-function:steps(5,end)]"
+          style={{ animationDuration: `${INTERMISSION_DURATION_MS}ms` }}
+        />
+      </div>
+      <div className="absolute inset-0 z-20 flex items-center justify-center gap-[5cqw] bg-[#101820] px-[6cqw] text-white">
+        {kind === "ad" ? (
+          <div className="text-center">
+            <h3 className="break-keep text-[clamp(2rem,8cqw,7rem)] leading-none font-black">광고 영역</h3>
+            <p className="mt-3 break-keep text-[clamp(0.875rem,2.75cqw,2rem)] text-white/75">현재 표시할 광고가 없어요.</p>
+          </div>
+        ) : (
+          <>
+            <div className="min-w-0">
+              <p className="text-[clamp(0.75rem,2.2cqw,1.75rem)] font-bold text-[#64d2ff]">신청곡 신청 안내</p>
+              <h3 className="mt-2 break-keep text-[clamp(1.5rem,6cqw,5.5rem)] leading-tight font-black">
+                하루 최대 <span className="whitespace-nowrap text-[#64d2ff]">{SONG_REQUEST_LIMIT * 2}곡</span>
+              </h3>
+              <p className="mt-2 break-keep text-[clamp(0.75rem,2.2cqw,1.75rem)] text-white/80">
+                QR코드를 스캔해 신청하세요.
+              </p>
+              <p className="mt-1 text-[clamp(0.6875rem,1.8cqw,1.375rem)] text-[#64d2ff]">dpon.dpsteam.kr/music</p>
+            </div>
+            <Image src="/music-request-qr.svg" alt="DongpyeongON 신청곡 페이지 QR코드" width={440} height={440} unoptimized className="size-[clamp(4.5rem,25cqw,22rem)] shrink-0 rounded-lg bg-white p-[1cqw]" />
+          </>
+        )}
+        <span className="sr-only">{INTERMISSION_DURATION_MS / 1_000}초 후 다음 곡이 재생됩니다.</span>
+      </div>
     </>
   );
 }

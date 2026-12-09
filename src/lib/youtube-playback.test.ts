@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSkipAfterHalf, isNearVideoEnd, watchedTimeBetween } from "./youtube-playback";
+import { canSkipAfterHalf, getIntermissionKind, isNearVideoEnd, watchedTimeBetween } from "./youtube-playback";
 
 describe("YouTube playback timing", () => {
   it("counts playback time without counting a forward seek as watched time", () => {
@@ -18,5 +18,11 @@ describe("YouTube playback timing", () => {
   it("starts the transition at three seconds remaining", () => {
     expect(isNearVideoEnd(120, 116.9)).toBe(false);
     expect(isNearVideoEnd(120, 117)).toBe(true);
+  });
+
+  it("shows the ad area after every second song and the request guide in between", () => {
+    expect([1, 2, 3, 4, 5, 6].map(getIntermissionKind)).toEqual([
+      "song-requests", "ad", "song-requests", "ad", "song-requests", "ad",
+    ]);
   });
 });
