@@ -347,7 +347,7 @@ function PlaybackIntermission({ kind }: { kind: Intermission["kind"] }) {
             <div className="min-w-0">
               <p className="text-[clamp(0.75rem,2.2cqw,1.75rem)] font-bold text-[#64d2ff]">신청곡 신청 안내</p>
               <h3 className="mt-2 break-keep text-[clamp(1.5rem,6cqw,5.5rem)] leading-tight font-black">
-                하루 최대 <span className="whitespace-nowrap text-[#64d2ff]">{SONG_REQUEST_LIMIT * 2}곡</span>
+                하루 최대 <span className="whitespace-nowrap text-[#64d2ff]">{SONG_REQUEST_LIMIT * 2}곡</span> 신청 가능
               </h3>
               <p className="mt-2 break-keep text-[clamp(0.75rem,2.2cqw,1.75rem)] text-white/80">
                 QR코드를 스캔해 신청하세요.
