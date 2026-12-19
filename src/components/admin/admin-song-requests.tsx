@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock3,
   ExternalLink,
+  GripVertical,
   History,
   ListMusic,
   Music2,
@@ -22,6 +23,7 @@ import { SiteHeader } from "@/components/site-header";
 import { YouTubeAdminPlayer } from "@/components/admin/youtube-admin-player";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { adminFetch } from "@/lib/admin-fetch";
+import { compareQueue, moveSong } from "@/lib/song-queue";
 import type { SongRequestRecord, SongRequestStatus } from "@/types/spotify";
 import { VerifiedName } from "@/components/verified-name";
 
@@ -41,6 +43,10 @@ export function AdminSongRequests() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
+  const [reorderEnabled, setReorderEnabled] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [activeId, setActiveId] = useState<string>();
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
 
   useEffect(() => {
     adminFetch("/api/admin/song-requests")
@@ -53,7 +59,9 @@ export function AdminSongRequests() {
           );
           return;
         }
-        setRequests((await response.json()).requests);
+        const data = await response.json();
+        setRequests(data.requests);
+        setReorderEnabled(data.reorderEnabled);
         setMessage("");
       })
       .catch(() => setMessage("신청 내역을 불러오지 못했어요."))
@@ -74,12 +82,46 @@ export function AdminSongRequests() {
     () =>
       requests
         .filter((request) => request.status === view)
-        .sort(
+        .sort(view === "approved" ? compareQueue :
           (a, b) =>
             dateValue(statusDate(a, view)) - dateValue(statusDate(b, view)),
         ),
     [requests, view],
   );
+
+  const firstMovable = visibleRequests.findIndex((item) => item.id === activeId) + 1;
+  const canMove = view === "approved" && reorderEnabled && visibleRequests.length - firstMovable >= 2;
+
+  async function reorder(from: number, to: number) {
+    if (!canMove || savingOrder || busy || from === to || from < firstMovable ||
+        to < firstMovable || to >= visibleRequests.length) return;
+    const ids = visibleRequests.map((item) => item.id);
+    const positions = new Map(moveSong(ids, from, to).map((id, index) => [id, index]));
+    setSavingOrder(true);
+    setMessage("");
+    try {
+      const response = await adminFetch("/api/admin/song-requests", {
+        method: "PATCH",
+        body: JSON.stringify({ ids, from, to }),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        if (response.status === 403) setReorderEnabled(false);
+        setMessage(data.error ?? "순서를 저장하지 못했어요.");
+        return;
+      }
+      setRequests((items) => items.map((item) =>
+        item.status === "approved" && positions.has(item.id)
+          ? { ...item, queuePosition: positions.get(item.id) }
+          : item,
+      ));
+      setMessage(`${visibleRequests[from].name} 곡을 ${to + 1}번째로 옮겼어요.`);
+    } catch {
+      setMessage("순서를 저장하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setSavingOrder(false);
+    }
+  }
 
   async function changeStatus(id: string, status: SongRequestStatus, youtubeVideoId?: string) {
     setBusy(id);
@@ -105,7 +147,7 @@ export function AdminSongRequests() {
                 ...item,
                 status,
                 updatedAt: changedAt,
-                ...(status === "approved" ? { approvedAt: changedAt } : {}),
+                ...(status === "approved" ? { approvedAt: changedAt } : { queuePosition: undefined }),
                 ...(status === "rejected" ? { rejectedAt: changedAt } : {}),
                 ...(status === "played" ? { playedAt: changedAt } : {}),
                 ...(result.youtubeVideo ? { youtubeVideoId: result.youtubeVideo.videoId, youtubeVideoTitle: result.youtubeVideo.title } : {}),
@@ -143,7 +185,7 @@ export function AdminSongRequests() {
               점심 방송 신청곡
             </h1>
             <p className="mt-2 break-keep text-sm leading-6 text-[var(--muted)] sm:text-base">
-              신청곡을 승인하고 먼저 신청된 곡부터 재생 목록을 관리해요.
+              신청곡을 승인하고 점심 방송 재생 목록을 관리해요.
             </p>
           </div>
           <span className="hidden size-12 place-items-center rounded-2xl bg-[#e8f9ed] text-[#20a34a] sm:grid">
@@ -158,6 +200,8 @@ export function AdminSongRequests() {
                 type="button"
                 onClick={() => {
                   setView(item.id);
+                  if (item.id !== view) setActiveId(undefined);
+                  setDrag(null);
                   setMessage("");
                 }}
                 className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${view === item.id ? "bg-white text-[var(--foreground)] shadow-sm" : "text-[var(--muted)] hover:text-[var(--foreground)]"}`}
@@ -175,7 +219,7 @@ export function AdminSongRequests() {
         {message && (
           <p
             role="status"
-            className={`mb-4 rounded-2xl px-4 py-3 text-sm ${message.includes("못했") || message.includes("필요") ? "bg-amber-50 text-amber-800" : message.includes("반려") ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
+            className={`mb-4 rounded-2xl px-4 py-3 text-sm ${/못했|필요|새로고침|꺼져/.test(message) ? "bg-amber-50 text-amber-800" : message.includes("반려") ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
           >
             {message}
           </p>
@@ -184,6 +228,7 @@ export function AdminSongRequests() {
           <>
             <YouTubeAdminPlayer
               queue={visibleRequests}
+              onActiveChange={setActiveId}
               onTrackCompleted={async (id) => {
                 const completed = await changeStatus(id, "played");
                 if (completed)
@@ -197,7 +242,7 @@ export function AdminSongRequests() {
               </span>
               <div>
                 <h2 className="text-sm font-bold">
-                  먼저 신청된 곡부터 재생해 주세요
+                  {savingOrder ? "재생 순서를 저장하고 있어요…" : canMove ? "왼쪽 손잡이를 끌거나 ↑ ↓ 키로 순서를 바꾸세요" : "목록 위에서부터 차례로 재생해요"}
                 </h2>
                 <p className="mt-1 text-xs leading-5 text-[#497056]">
                   선택한 YouTube 영상을 위에서 아래 순서로 재생해요. 곡 사이에는 두 곡마다
@@ -213,14 +258,53 @@ export function AdminSongRequests() {
           ) : (
             <div className="divide-y divide-[var(--border)]">
               {visibleRequests.map((request, index) => (
+                <div key={request.id} data-song-index={index}
+                  className={`flex items-center ${drag?.from === index ? "bg-green-50" : drag?.to === index ? (drag.from < index ? "shadow-[inset_0_-3px_#20a34a]" : "shadow-[inset_0_3px_#20a34a]") : ""}`}>
+                  {canMove && index >= firstMovable && (
+                    <button
+                      type="button"
+                      aria-label={`${request.name} 재생 순서 변경`}
+                      aria-keyshortcuts="ArrowUp ArrowDown"
+                      aria-disabled={savingOrder || !!busy}
+                      className="grid h-14 w-10 shrink-0 touch-none cursor-grab select-none place-items-center rounded-xl text-zinc-500 hover:bg-green-50 hover:text-green-700 active:cursor-grabbing aria-disabled:opacity-40"
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setDrag(null);
+                        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                        event.preventDefault();
+                        void reorder(index, index + (event.key === "ArrowUp" ? -1 : 1));
+                      }}
+                      onPointerDown={(event) => {
+                        if (!event.isPrimary || event.button !== 0 || savingOrder || busy) return;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        setDrag({ from: index, to: index });
+                      }}
+                      onPointerMove={(event) => {
+                        if (!drag || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                        const { clientX, clientY } = event;
+                        if (clientY < 60 || clientY > window.innerHeight - 60)
+                          window.scrollBy(0, clientY < 60 ? -16 : 16);
+                        const row = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-song-index]");
+                        const target = Number(row?.dataset.songIndex);
+                        setDrag({ from: index, to: target >= firstMovable ? target : index });
+                      }}
+                      onPointerUp={(event) => {
+                        if (drag && event.currentTarget.hasPointerCapture(event.pointerId))
+                          void reorder(drag.from, drag.to);
+                        setDrag(null);
+                      }}
+                      onLostPointerCapture={() => setDrag(null)}
+                    >
+                      <GripVertical size={22} />
+                    </button>
+                  )}
                 <SongRow
-                  key={request.id}
                   request={request}
                   index={index}
                   view={view}
-                  busy={busy === request.id}
+                  busy={savingOrder || busy === request.id}
                   onStatusChange={changeStatus}
                 />
+                </div>
               ))}
               {!visibleRequests.length && <EmptyView view={view} />}
             </div>
@@ -313,7 +397,7 @@ function SongRow({
   const selectedCandidate = candidates.find((candidate) => candidate.videoId === selectedVideoId);
 
   return (
-    <article className="grid gap-4 p-4 sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-center sm:p-5">
+    <article className="grid min-w-0 flex-1 gap-4 p-4 sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-center sm:p-5">
       <div className="relative">
         {request.albumImageUrl ? (
           <Image

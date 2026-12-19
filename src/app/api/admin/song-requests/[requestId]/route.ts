@@ -29,6 +29,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
     const statusTimestamp = { approved: "approvedAt", rejected: "rejectedAt", played: "playedAt", pending: "reviewedAgainAt" }[parsed.data.status];
     await reference.update({
       status: parsed.data.status,
+      ...(parsed.data.status !== "approved" ? { queuePosition: FieldValue.delete() } : {}),
       updatedAt: changedAt,
       [statusTimestamp]: changedAt,
       ...(youtubeVideo ? { youtubeVideoId: youtubeVideo.videoId, youtubeVideoTitle: youtubeVideo.title } : {}),

@@ -21,7 +21,11 @@ type Intermission = {
   kind: ReturnType<typeof getIntermissionKind>;
 };
 
-export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongRequestRecord[]; onTrackCompleted: (requestId: string) => Promise<boolean> }) {
+export function YouTubeAdminPlayer({ queue, onTrackCompleted, onActiveChange }: {
+  queue: SongRequestRecord[];
+  onTrackCompleted: (requestId: string) => Promise<boolean>;
+  onActiveChange: (id: string | undefined) => void;
+}) {
   const shellRef = useRef<HTMLElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -53,6 +57,8 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted }: { queue: SongReq
   const [skipRemainingSeconds, setSkipRemainingSeconds] = useState<number | null>(null);
 
   useEffect(() => { queueRef.current = queue; }, [queue]);
+  const activeId = current?.id ?? intermission?.next.id;
+  useEffect(() => { onActiveChange(activeId); }, [activeId, onActiveChange]);
   useEffect(() => { completedRef.current = onTrackCompleted; }, [onTrackCompleted]);
   useEffect(() => () => {
     if (intermissionTimerRef.current !== null) window.clearTimeout(intermissionTimerRef.current);

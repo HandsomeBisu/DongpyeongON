@@ -40,6 +40,8 @@ export function AdminUsers() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [reorderEnabled, setReorderEnabled] = useState<boolean | null>(null);
+  const [savingOrderSetting, setSavingOrderSetting] = useState(false);
   const [suspensionTarget, setSuspensionTarget] = useState<UserRow | null>(
     null,
   );
@@ -63,9 +65,10 @@ export function AdminUsers() {
           setUsers([]);
           return;
         }
-        const data = (await response.json()) as { users: UserRow[]; total: number };
+        const data = (await response.json()) as { users: UserRow[]; total: number; reorderEnabled: boolean };
         if (controller.signal.aborted) return;
         setUsers(data.users);
+        setReorderEnabled(data.reorderEnabled);
         setTotalUsers(data.total);
         setMessage("");
       })
@@ -82,6 +85,23 @@ export function AdminUsers() {
     setLoading(true);
     setMessage("");
     setPage(nextPage);
+  }
+
+  async function toggleReorder() {
+    setSavingOrderSetting(true);
+    setMessage("");
+    try {
+      const response = await adminFetch("/api/admin/users", {
+        method: "PATCH",
+        body: JSON.stringify({ reorderEnabled: !reorderEnabled }),
+      });
+      if (!response.ok) throw new Error();
+      setReorderEnabled(!reorderEnabled);
+    } catch {
+      setMessage("신청곡 순서 변경 설정을 저장하지 못했어요.");
+    } finally {
+      setSavingOrderSetting(false);
+    }
   }
 
   async function changeRole(uid: string, role: UserRole) {
@@ -246,6 +266,25 @@ export function AdminUsers() {
             <ShieldCheck size={24} />
           </span>
         </div>
+        <section className="ios-card mb-5 flex items-center justify-between gap-4 p-5">
+          <div>
+            <h2 className="font-bold">신청곡 순서 변경 허용</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              노래 신청 관리에서 승인된 곡을 끌어 재생 순서를 바꿀 수 있어요. 꺼도 저장된 순서는 유지돼요.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-label="신청곡 순서 변경 허용"
+            aria-checked={!!reorderEnabled}
+            disabled={loading || reorderEnabled === null || savingOrderSetting}
+            onClick={toggleReorder}
+            className={`w-12 shrink-0 rounded-full p-1 transition-colors disabled:opacity-50 ${reorderEnabled ? "bg-[#20a34a]" : "bg-zinc-300"}`}
+          >
+            <span className={`block size-5 rounded-full bg-white shadow transition-transform ${reorderEnabled ? "translate-x-5" : ""}`} />
+          </button>
+        </section>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section className="ios-card overflow-hidden">
             {message && (

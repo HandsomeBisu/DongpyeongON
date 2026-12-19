@@ -24,6 +24,7 @@ export type SongRequestRecord = Omit<SpotifyTrack, "id"> & {
   createdAt: string | null;
   updatedAt: string | null;
   approvedAt?: string | null;
+  queuePosition?: number;
   rejectedAt?: string | null;
   playedAt?: string | null;
   youtubeVideoId?: string | null;
