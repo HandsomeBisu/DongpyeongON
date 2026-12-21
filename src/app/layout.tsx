@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
+import { WinterTheme } from "@/components/winter-theme";
 import "./globals.css";
+import "./winter.css";
 
 const siteName = "DongpyeongON";
 const siteDescription = "DPON | 동평중학교 커뮤니티";
@@ -45,9 +47,13 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
-        <AppShell waitingRoomEnabled={process.env.WAITING_ROOM_ENABLED === "true"}>
-          {children}
-        </AppShell>
+        <WinterTheme>
+          <AppShell
+            waitingRoomEnabled={process.env.WAITING_ROOM_ENABLED === "true"}
+          >
+            {children}
+          </AppShell>
+        </WinterTheme>
       </body>
     </html>
   );

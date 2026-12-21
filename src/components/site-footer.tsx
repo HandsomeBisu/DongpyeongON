@@ -9,7 +9,7 @@ export function SiteFooter() {
 
   return (
     <footer
-      className={`border-t px-5 py-7 ${dark ? "border-white/10 bg-[#121212] text-white/50" : "border-black/8 bg-[#f8f8fa] text-[var(--muted)]"}`}
+      className={`border-t px-5 py-7 ${dark ? "border-white/10 bg-[#0d2329] text-white/70" : "border-[var(--border)] bg-white/80 text-[var(--muted)]"}`}
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <div>

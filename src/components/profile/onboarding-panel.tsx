@@ -18,13 +18,13 @@ export function OnboardingPanel() {
 
   if (loading || !user)
     return (
-      <div className="min-h-dvh bg-[#f5f5f7]">
+      <div className="min-h-dvh">
         <PageSkeleton className="pt-20" />
       </div>
     );
 
   return (
-    <main className="relative min-h-dvh overflow-x-clip bg-[#f5f5f7] px-5 py-6 sm:grid sm:place-items-center sm:py-10">
+    <main className="relative min-h-dvh overflow-x-clip px-5 py-6 sm:grid sm:place-items-center sm:py-10">
       <div className="absolute -left-32 -top-36 size-96 rounded-full bg-blue-300/20 blur-3xl" />
       <div className="absolute -bottom-48 -right-32 size-[28rem] rounded-full bg-violet-300/20 blur-3xl" />
       <div className="relative mx-auto w-full max-w-2xl">
@@ -36,11 +36,11 @@ export function OnboardingPanel() {
         </div>
         <section className="ios-card page-enter overflow-visible p-6 sm:p-9">
           <div className="mb-8 flex items-start gap-4">
-            <span className="grid size-13 shrink-0 place-items-center rounded-[18px] bg-[#007aff] text-white shadow-lg shadow-blue-500/20">
+            <span className="grid size-13 shrink-0 place-items-center rounded-[18px] bg-[var(--primary)] text-white shadow-lg shadow-teal-800/15">
               <GraduationCap size={25} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold tracking-[.1em] text-[#007aff] sm:text-xs sm:tracking-[.12em]">
+              <p className="text-[11px] font-bold tracking-[.1em] text-[var(--primary)] sm:text-xs sm:tracking-[.12em]">
                 WELCOME TO DONGPYEONGON
               </p>
               <h1 className="mt-2 break-keep text-2xl font-bold tracking-[-.04em] sm:text-3xl">

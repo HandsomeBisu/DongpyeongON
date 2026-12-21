@@ -116,7 +116,7 @@ export function LoginPanel() {
   const disabled = loading || action !== null || !configured;
 
   return (
-    <main className="flex min-h-[calc(100dvh-112px)] flex-col overflow-hidden bg-[#fbfbfc] px-5 text-[#171719]">
+    <main className="flex min-h-[calc(100dvh-112px)] flex-col overflow-hidden px-5 text-[#171719]">
       <header className="flex h-20 shrink-0 items-center justify-between sm:h-24 sm:px-1">
         <BrandLogo />
         <Link
@@ -131,7 +131,7 @@ export function LoginPanel() {
       <section className="flex flex-1 items-center justify-center py-8 sm:-translate-y-3">
         <div className="page-enter w-full max-w-[380px]">
           <div className="text-center">
-            <p className="text-xs font-bold tracking-[.14em] text-[#007aff]">
+            <p className="text-xs font-bold tracking-[.14em] text-[var(--primary)]">
               DONGPYEONGON
             </p>
             <h1 className="mt-3 text-[28px] font-bold tracking-[-.04em] sm:text-[32px]">
@@ -162,7 +162,7 @@ export function LoginPanel() {
             <span className="h-px flex-1 bg-[#e1e1e6]" />
           </div>
 
-          <div className="mb-4 grid grid-cols-2 rounded-full bg-[#eeeef0] p-1 text-xs font-semibold">
+          <div className="mb-4 grid grid-cols-2 rounded-full bg-[#d8e9ec] p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => changeMode("login")}
@@ -196,7 +196,7 @@ export function LoginPanel() {
               placeholder={`이메일 주소@${SCHOOL_EMAIL_DOMAIN}`}
               aria-describedby="school-email-help"
               aria-invalid={Boolean(localError)}
-              className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[#007aff]/60 focus:shadow-[0_0_0_4px_rgba(0,122,255,.09)] aria-invalid:border-[#ff3b30]"
+              className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[var(--primary)]/60 focus:shadow-[0_0_0_4px_rgba(8,107,91,.09)] aria-invalid:border-[#ff3b30]"
             />
             <div className="relative">
               <label className="sr-only" htmlFor="password">
@@ -216,7 +216,7 @@ export function LoginPanel() {
                   mode === "login" ? "current-password" : "new-password"
                 }
                 placeholder="비밀번호 8자 이상"
-                className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 pr-12 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[#007aff]/60 focus:shadow-[0_0_0_4px_rgba(0,122,255,.09)]"
+                className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 pr-12 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[var(--primary)]/60 focus:shadow-[0_0_0_4px_rgba(8,107,91,.09)]"
               />
               <button
                 type="button"
@@ -244,7 +244,7 @@ export function LoginPanel() {
                   minLength={8}
                   autoComplete="new-password"
                   placeholder="비밀번호 확인"
-                  className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[#007aff]/60 focus:shadow-[0_0_0_4px_rgba(0,122,255,.09)]"
+                  className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[var(--primary)]/60 focus:shadow-[0_0_0_4px_rgba(8,107,91,.09)]"
                 />
               </>
             )}
@@ -256,7 +256,7 @@ export function LoginPanel() {
             </p>
             <button
               disabled={disabled}
-              className="flex h-13 w-full items-center justify-center rounded-full bg-[#171719] text-sm font-bold text-white shadow-sm hover:scale-[1.01] hover:bg-black disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-13 w-full items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-white shadow-sm hover:scale-[1.01] hover:bg-[var(--primary-strong)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {action === "email" || loading ? (
                 <LoaderCircle className="size-5 animate-spin" />
@@ -286,14 +286,14 @@ export function LoginPanel() {
             <span className="whitespace-nowrap">
               <Link
                 href="/terms"
-                className="font-semibold text-[#55555a] underline decoration-black/20 underline-offset-2 hover:text-[#007aff]"
+                className="font-semibold text-[#55555a] underline decoration-black/20 underline-offset-2 hover:text-[var(--primary)]"
               >
                 이용약관
               </Link>{" "}
               및{" "}
               <Link
                 href="/privacy"
-                className="font-semibold text-[#55555a] underline decoration-black/20 underline-offset-2 hover:text-[#007aff]"
+                className="font-semibold text-[#55555a] underline decoration-black/20 underline-offset-2 hover:text-[var(--primary)]"
               >
                 개인정보 보호 정책
               </Link>

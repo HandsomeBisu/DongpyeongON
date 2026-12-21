@@ -21,7 +21,7 @@ export function FeaturePlaceholder({
       <SiteHeader active={active} />
       <main className="page-enter mx-auto max-w-6xl px-5 py-7 sm:py-10">
         <div className="mb-6">
-          <p className="text-sm font-semibold text-[#007aff]">DongpyeongON 서비스</p>
+          <p className="text-sm font-semibold text-[var(--primary)]">DongpyeongON 서비스</p>
           <h1 className="mt-1 text-[28px] font-bold tracking-[-0.035em] sm:text-3xl">
             {title}
           </h1>
@@ -32,7 +32,7 @@ export function FeaturePlaceholder({
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section className="ios-card grid min-h-[360px] place-items-center p-6 text-center sm:min-h-[430px] sm:p-8">
             <div>
-              <span className="ios-pop mx-auto grid size-16 place-items-center rounded-[20px] bg-[#007aff] text-white shadow-lg shadow-blue-500/20">
+              <span className="ios-pop mx-auto grid size-16 place-items-center rounded-[20px] bg-[var(--primary)] text-white shadow-lg shadow-teal-800/15">
                 <Construction size={29} />
               </span>
               <h2 className="mt-6 break-keep text-[22px] font-bold sm:text-2xl">
@@ -44,7 +44,7 @@ export function FeaturePlaceholder({
               </p>
               <Link
                 href="/"
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#007aff] px-5 py-2.5 text-sm font-semibold text-white hover:scale-[1.03]"
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white hover:scale-[1.03]"
               >
                 메인으로 돌아가기
                 <ArrowRight size={16} />
@@ -67,7 +67,7 @@ export function FeaturePlaceholder({
                   <span>로그인 구조 준비</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="size-[18px] rounded-full border-2 border-[#007aff] border-t-transparent animate-spin" />
+                  <span className="size-[18px] rounded-full border-2 border-[var(--primary)] border-t-transparent animate-spin" />
                   <span>데이터 연결 준비 중</span>
                 </div>
               </div>

@@ -15,16 +15,16 @@ export function PolicyLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#f5f5f7]">
+    <div className="min-h-screen">
       <SiteHeader />
       <main className="page-enter mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <header className="mb-7 px-1 sm:mb-9">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e5f1ff] text-[#007aff]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#def3ef] text-[var(--primary)]">
               <FileText size={21} />
             </span>
             <div>
-              <p className="text-xs font-bold tracking-[.12em] text-[#007aff]">
+              <p className="text-xs font-bold tracking-[.12em] text-[var(--primary)]">
                 {eyebrow}
               </p>
               <h1 className="mt-1 text-[28px] font-bold tracking-[-.04em] sm:text-4xl">

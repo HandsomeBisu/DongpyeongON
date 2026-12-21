@@ -45,7 +45,7 @@ export function MyPage() {
   const initials = profile.name.slice(-2);
 
   return (
-    <div className="min-h-screen max-w-full overflow-x-clip bg-[#f5f5f7]">
+    <div className="min-h-screen max-w-full overflow-x-clip">
       <SiteHeader active="/mypage" />
       <main className="page-enter mx-auto min-w-0 max-w-5xl px-4 py-8 sm:px-5 sm:py-10">
         <div className="mb-7">
@@ -61,7 +61,7 @@ export function MyPage() {
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
           <aside className="ios-card overflow-hidden">
             <div className="hero-card relative p-6 text-white">
-              <div className="absolute -right-10 -top-14 size-36 rounded-full bg-white/15 blur-2xl" />
+              <div aria-hidden="true" className="snowfall bg-[url('/winter/lights.svg')] bg-contain bg-no-repeat" />
               <div className="relative">
                 <span className="grid size-20 place-items-center rounded-[26px] border border-white/20 bg-white/16 text-xl font-bold shadow-xl backdrop-blur-xl">
                   {initials}

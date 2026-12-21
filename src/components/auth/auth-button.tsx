@@ -19,7 +19,7 @@ export function AuthButton() {
     return (
       <Link
         href="/login"
-        className="rounded-full bg-[#007aff] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:scale-[1.03] hover:bg-[#0066d6]"
+        className="rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:scale-[1.03] hover:bg-[var(--primary-strong)]"
       >
         로그인
       </Link>
@@ -32,12 +32,13 @@ export function AuthButton() {
     );
   return (
     <div className="flex min-w-0 flex-col items-end gap-1">
-      <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+      <div className="flex min-w-0 max-w-full items-center gap-0.5 sm:gap-1">
         <Link
           href="/mypage"
-          className="max-w-28 rounded-full bg-[#007aff] px-3 py-2 text-sm font-semibold text-white shadow-sm hover:scale-[1.03] hover:bg-[#0066d6] sm:max-w-40 sm:px-4"
+          className="min-w-0 max-w-28 rounded-full bg-[var(--primary)] px-3 py-2 text-sm font-semibold text-white shadow-sm hover:scale-[1.03] hover:bg-[var(--primary-strong)] sm:max-w-40 sm:px-4"
         >
           <VerifiedName
+            className="max-w-full align-middle"
             name={profile?.name || user?.displayName || "내 계정"}
             userId={user?.uid}
           />

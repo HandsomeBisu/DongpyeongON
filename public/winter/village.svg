@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 340">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#ffe696" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffce66" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bank" x2="0" y2="1">
+      <stop stop-color="#eeffff"/><stop offset="1" stop-color="#a8d8e7"/>
+    </linearGradient>
+    <radialGradient id="snow" cx=".35" cy=".27" r=".76">
+      <stop stop-color="#fff"/><stop offset=".68" stop-color="#f4fdff"/><stop offset="1" stop-color="#b5dce8"/>
+    </radialGradient>
+    <linearGradient id="fir" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#48bf92"/><stop offset=".58" stop-color="#1b926d"/><stop offset="1" stop-color="#08634f"/>
+    </linearGradient>
+    <linearGradient id="wool">
+      <stop stop-color="#ff7261"/><stop offset=".5" stop-color="#eb3947"/><stop offset="1" stop-color="#b71638"/>
+    </linearGradient>
+    <path id="spark" fill="#ffeba7" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11"/>
+    <g id="pine">
+      <path fill="currentColor" d="M0 0l-17 39 8-2-17 34 12-3-20 35q35 10 68 0L14 68l12 3L9 37l8 2z"/>
+      <path fill="#cff0f6" d="M0 0l-14 33q10 0 15-9 3 7 13 8zM-9 39l-13 25q17-4 20-18-8 7-11 6zm23 30 16 28q-14 0-25-15 7 3 10 1z"/>
+    </g>
+    <g id="window">
+      <rect width="11" height="15" rx="2" fill="#ffe793"/>
+      <path stroke="#b66443" stroke-width="1.2" d="M5.5 0v15M0 7h11"/>
+      <circle cx="5" cy="6" r="17" fill="url(#glow)" opacity=".48"/>
+    </g>
+    <g id="house">
+      <path fill="#812e36" d="M49-5h10v30H49z"/>
+      <path stroke="#f3fdff" stroke-width="5" stroke-linecap="round" d="M48-4h12"/>
+      <path fill="currentColor" d="M0 22 24-4h26l22 27v33H0z"/>
+      <path fill="#162d3d" opacity=".32" d="M46 22h26v34H46z"/>
+      <path fill="#b1d8e3" d="m24-4 27 1 26 27H44z"/>
+      <path fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="7" d="M-4 23 23-5l23 28h29L52-5H23"/>
+      <use xlink:href="#window" x="7" y="27"/><use xlink:href="#window" x="54" y="30"/>
+      <circle cx="23" cy="13" r="5" fill="#ffdf85"/>
+      <path fill="#673744" d="M25 56V33a7 7 0 0 1 14 0v23"/>
+      <path fill="#ffca67" d="M28 31h8v8h-8z"/>
+      <path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M6 42h13m34 3h13"/>
+    </g>
+    <g id="light">
+      <circle r="14" fill="url(#glow)"/><circle r="3.5" fill="#fff6bc"/>
+    </g>
+    <g id="ball">
+      <path stroke="#e7bd6d" stroke-width="4" d="M0-11v6"/>
+      <circle r="8" fill="currentColor"/><circle r="3" fill="white" opacity=".6" cx="-2.5" cy="-3"/>
+    </g>
+    <g id="gift">
+      <path fill="none" stroke="#ffdb7d" stroke-width="3.5" d="M0 0C-32-2-12-26 0 0 25-24 26-1 0 0Z"/>
+      <rect x="-23" width="46" height="38" rx="3" fill="currentColor"/>
+      <path fill="#361734" opacity=".17" d="M-23 9h46v4h-46zM10 0h13v38H10z"/>
+      <rect x="-26" width="52" height="9" rx="2" fill="currentColor"/>
+      <path stroke="#ffe3a0" stroke-width="8" d="M-3 0v38"/>
+    </g>
+  </defs>
+
+  <!-- A moonlit hillside, cottages and snowy firs -->
+  <circle cx="146" cy="99" r="68" fill="url(#glow)" opacity=".4"/>
+  <path fill="#fff0b8" d="M155 74a27 27 0 1 0 16 38 25 25 0 0 1-16-38"/>
+  <use xlink:href="#spark" x="167" y="87"/><use xlink:href="#spark" x="75" y="170"/>
+  <use xlink:href="#spark" x="244" y="90"/><use xlink:href="#spark" x="505" y="114"/>
+  <use xlink:href="#spark" x="553" y="65"/><use xlink:href="#spark" x="287" y="146"/>
+  <path fill="#86cbd3" opacity=".44" d="M54 320Q154 135 320 237T640 132v208H54z"/>
+  <g color="#488e92">
+    <use xlink:href="#pine" transform="translate(101 192) scale(.7)"/>
+    <use xlink:href="#pine" transform="translate(178 156) scale(.86)"/>
+    <use xlink:href="#pine" transform="translate(219 189) scale(.53)"/>
+    <use xlink:href="#pine" transform="translate(478 158) scale(.81)"/>
+    <use xlink:href="#pine" transform="translate(549 133)"/>
+    <use xlink:href="#pine" transform="translate(636 72) scale(1.6)"/>
+  </g>
+  <path fill="#8fc7d9" d="M28 329Q147 196 328 246T640 179v161H28z"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" opacity=".32">
+    <path stroke-width="5" d="M151 201c10-11-24-16-9-33"/>
+    <path stroke-width="7" d="M553 193c15-12-28-19-8-37"/>
+  </g>
+  <use xlink:href="#house" color="#db6348" transform="translate(106 212) scale(.83)"/>
+  <use xlink:href="#house" color="#d45744" transform="translate(492 204) scale(1.12)"/>
+  <g color="#196368">
+    <use xlink:href="#pine" transform="translate(85 210) scale(.86)"/>
+    <use xlink:href="#pine" transform="translate(195 175) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(463 190)"/>
+    <use xlink:href="#pine" transform="translate(598 107) scale(1.53)"/>
+  </g>
+  <path fill="url(#bank)" d="M0 340q88-105 237-78c143 27 314-35 403-17v95Z"/>
+  <use xlink:href="#pine" color="#0c4b50" transform="translate(634 157) scale(1.36)"/>
+  <ellipse cx="372" cy="307" rx="132" ry="15" fill="#5ca0b5" opacity=".34"/>
+
+  <!-- Christmas tree -->
+  <g transform="translate(366 0)">
+    <rect x="-16" y="254" width="32" height="49" fill="#773d33"/>
+    <g fill="url(#fir)" stroke-linejoin="round">
+      <path d="M0 112Q-29 194-103 261q-14 13 21 13-10 18 32 11 8 18 51 9 41 8 49-10 40 7 32-10 36-1 20-15Q29 188 0 112"/>
+      <path d="M0 98q-38 71-80 112-13 11 19 11-7 13 24 9 14 14 39 6 30 7 37-5 29 4 23-10 29 1 19-11Q31 157 0 98"/>
+      <path d="M0 68q-24 53-62 95-9 11 17 9-6 13 22 8 14 11 26 5 21 6 28-6 26 4 20-7 18 1 12-8Q28 122 0 68"/>
+      <path d="M0 57q-17 38-43 67-7 9 13 8-3 8 18 4 13 10 26 0 19 4 17-4 18 1 12-8Q19 98 0 57"/>
+    </g>
+    <path fill="#e3faf4" d="M0 57q-8 20-24 42 9 4 18-6 4 10 14 2 9 8 15 4zm-39 81-23 25q1 10 18-1 6 6 17-6-19 2-12-18zm86 45 31 28q-11 6-20-5-13 4-19-7 14 1 8-16zm-62 92q-20 12-38 4-12 3-22-3 13 16 26 9 12 13 34-10zm73-39 41 27q6 5-5 6-17-4-19-11-19 0-17-22z"/>
+    <path fill="none" stroke="#ffdf82" stroke-width="2" d="M-35 113Q4 134 34 113M-51 153Q-9 184 53 147M-69 201Q2 237 72 202M-91 251Q-24 302 87 249"/>
+    <g>
+      <use xlink:href="#light" x="-27" y="117"/><use xlink:href="#light" x="3" y="123"/><use xlink:href="#light" x="30" y="115"/>
+      <use xlink:href="#light" x="-40" y="160"/><use xlink:href="#light" x="-10" y="167"/><use xlink:href="#light" x="25" y="160"/><use xlink:href="#light" x="49" y="150"/>
+      <use xlink:href="#light" x="-65" y="203"/><use xlink:href="#light" x="-30" y="215"/><use xlink:href="#light" x="7" y="219"/><use xlink:href="#light" x="45" y="212"/><use xlink:href="#light" x="68" y="204"/>
+      <use xlink:href="#light" x="-85" y="255"/><use xlink:href="#light" x="-58" y="267"/><use xlink:href="#light" x="-25" y="273"/><use xlink:href="#light" x="13" y="272"/><use xlink:href="#light" x="46" y="265"/><use xlink:href="#light" x="81" y="252"/>
+    </g>
+    <g color="#f63f4d">
+      <use xlink:href="#ball" x="11" y="110"/><use xlink:href="#ball" x="-19" y="149"/>
+      <use xlink:href="#ball" x="33" y="188"/><use xlink:href="#ball" x="-41" y="199"/>
+      <use xlink:href="#ball" x="-18" y="251"/><use xlink:href="#ball" x="66" y="239"/>
+    </g>
+    <g color="#ffc752">
+      <use xlink:href="#ball" x="28" y="143"/><use xlink:href="#ball" x="-7" y="197"/>
+      <use xlink:href="#ball" x="-64" y="242"/><use xlink:href="#ball" x="29" y="248"/>
+    </g>
+    <circle cy="60" r="55" fill="url(#glow)"/>
+    <path fill="#ffcf4d" stroke="#fff0a5" stroke-width="3" stroke-linejoin="round" d="M0 36 7 51 24 53 12 65 15 82 0 74-15 82-12 65-24 53-7 51z"/>
+    <path fill="#fff3a0" d="M0 36V60L-24 53-7 51ZM0 60 12 65 15 82ZM0 60 0 74-15 82Z"/>
+  </g>
+
+  <!-- Snowman with a knitted hat and scarf -->
+  <g transform="translate(221 0)">
+    <ellipse cx="1" cy="312" rx="68" ry="10" fill="#83bccc"/>
+    <g fill="none" stroke="#76402c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-32 267l-32-25-6-18m6 18-18-3m112 25 33-22 7-16m-7 16 14-2"/>
+    </g>
+    <ellipse cy="274" rx="48" ry="43" fill="url(#snow)"/>
+    <circle cx="-6" cy="273" r="4.5" fill="#193a46"/><circle cx="-6" cy="293" r="4.5" fill="#193a46"/>
+    <path fill="#b81934" d="M16 242q5 39 43 33l-7-18q-17 7-23-17z"/>
+    <path fill="url(#wool)" d="M-34 229q36 12 69 0c11 4 9 16 2 20q-4 16 4 35l-18 4q-10-22-5-36-33 4-54-6-7-9 2-17"/>
+    <path stroke="#ffb365" stroke-width="5" d="M20 268l17-3m-15 14 17-4"/>
+    <circle cx="-3" cy="208" r="37" fill="url(#snow)"/>
+    <g transform="rotate(10 -2 181)">
+      <path fill="url(#wool)" d="M-38 188q3-44 38-44 35 0 36 45z"/>
+      <path fill="none" stroke="#ffb278" stroke-width="4" d="m-34 168 8 5 8-7 8 7 8-7 8 7 8-7 8 7 8-5"/>
+      <circle cy="143" r="12" fill="url(#snow)"/>
+      <rect x="-43" y="178" width="82" height="15" rx="7.5" fill="#fff8ee"/>
+    </g>
+    <g fill="#14333a"><circle cx="-23" cy="207" r="3.8"/><circle cx="2" cy="207" r="3.8"/></g>
+    <path fill="#fa892b" d="M-11 210q7 4-1 8l-20-2z"/>
+    <path stroke="#253b40" stroke-width="2.5" fill="none" stroke-linecap="round" d="M-15 224q7 7 16-1"/>
+    <g fill="#ff9b90"><ellipse cx="13" cy="218" rx="6" ry="4"/><ellipse cx="-31" cy="218" rx="5" ry="3"/></g>
+  </g>
+  <use xlink:href="#gift" color="#cf253e" transform="translate(442 258) rotate(5) scale(1.33)"/>
+  <use xlink:href="#gift" color="#159788" transform="translate(486 278) rotate(-6) scale(.92)"/>
+  <use xlink:href="#gift" color="#f55746" transform="translate(397 282) rotate(-6) scale(.83)"/>
+  <path fill="#effdff" d="M20 340q77-35 194-11t244-12q106-35 182-16v39z"/>
+  <path fill="#fff" d="M382 340q119-9 198-53 31-17 60-15v68z"/>
+  <g fill="#fff">
+    <circle cx="96" cy="310" r="4"/><circle cx="291" cy="315" r="3"/><circle cx="551" cy="281" r="4"/>
+  </g>
+</svg>

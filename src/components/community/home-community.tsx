@@ -49,7 +49,7 @@ const categoryDetails: Record<
 > = {
   자유게시판: {
     icon: MessagesSquare,
-    color: "text-[#007aff] bg-[#e5f1ff]",
+    color: "text-[var(--primary)] bg-[#def3ef]",
   },
   질문게시판: {
     icon: CircleHelp,
@@ -143,7 +143,7 @@ export function HomeCommunity() {
 
         <div className="mb-4 space-y-3">
           <div
-            className="flex max-w-full gap-1.5 overflow-x-auto rounded-2xl bg-[#e9e9ed] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex max-w-full gap-1.5 overflow-x-auto rounded-2xl bg-[#dcebee] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="tablist"
             aria-label="게시판 선택"
           >
@@ -170,7 +170,7 @@ export function HomeCommunity() {
                 type="button"
                 aria-pressed={sort === key}
                 onClick={() => setSort(key)}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${sort === key ? "border-[#007aff] bg-[#eaf4ff] text-[#007aff]" : "border-black/10 bg-white text-[var(--muted)] hover:bg-[#f8f8fa]"}`}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${sort === key ? "border-[var(--primary)] bg-[#e6f7f2] text-[var(--primary)]" : "border-black/10 bg-white text-[var(--muted)] hover:bg-[#f8f8fa]"}`}
               >
                 <Icon size={14} />
                 {label}
@@ -194,7 +194,7 @@ export function HomeCommunity() {
           ) : !visiblePosts.length ? (
             <div className="grid min-h-72 place-items-center p-8 text-center">
               <div>
-                <span className="mx-auto grid size-14 place-items-center rounded-[18px] bg-[#e5f1ff] text-[#007aff]">
+                <span className="mx-auto grid size-14 place-items-center rounded-[18px] bg-[#def3ef] text-[var(--primary)]">
                   <MessagesSquare size={26} />
                 </span>
                 <p className="mt-4 text-sm text-[var(--muted)]">
@@ -203,7 +203,7 @@ export function HomeCommunity() {
                 {!user && !authLoading && (
                   <Link
                     href="/login"
-                    className="mt-3 inline-flex text-sm font-semibold text-[#007aff]"
+                    className="mt-3 inline-flex text-sm font-semibold text-[var(--primary)]"
                   >
                     로그인하기 →
                   </Link>
@@ -240,7 +240,7 @@ export function HomeCommunity() {
                           <span>·</span>
                           <time>{formatPostDate(post.createdAt)}</time>
                         </div>
-                        <h2 className="mt-1.5 truncate text-base font-bold group-hover:text-[#007aff]">
+                        <h2 className="mt-1.5 truncate text-base font-bold group-hover:text-[var(--primary)]">
                           {post.title}
                         </h2>
                         <p className="mt-1 line-clamp-2 text-sm leading-6 text-[var(--muted)]">
@@ -270,7 +270,7 @@ export function HomeCommunity() {
       <Link
         href={user ? "/post/new" : "/login"}
         aria-label={user ? "새 게시물 작성" : "로그인하고 새 게시물 작성"}
-        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-5 z-[60] grid size-14 place-items-center rounded-full bg-[#007aff] text-white shadow-xl shadow-blue-500/30 transition hover:scale-105 hover:bg-[#0674df] md:bottom-7 md:right-7"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-5 z-[60] grid size-14 place-items-center rounded-full bg-[var(--berry)] text-white shadow-xl shadow-rose-900/20 transition hover:scale-105 hover:bg-[#b5273c] md:bottom-7 md:right-7"
       >
         <Plus size={27} strokeWidth={2.5} />
       </Link>

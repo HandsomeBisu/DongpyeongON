@@ -62,12 +62,12 @@ export function WaitingRoom() {
 
   const position = status?.position ?? 0;
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#f5f5f7] px-5 py-10">
+    <main className="grid min-h-dvh place-items-center px-5 py-10">
       <section className="ios-pop w-full max-w-md rounded-[30px] bg-white p-7 text-center shadow-xl sm:p-9">
         <div className="flex justify-center">
           <BrandLogo />
         </div>
-        <span className="mx-auto mt-8 grid size-16 place-items-center rounded-[22px] bg-[#e9f3ff] text-[#007aff]">
+        <span className="mx-auto mt-8 grid size-16 place-items-center rounded-[22px] bg-[#def3ef] text-[var(--primary)]">
           <Users size={28} />
         </span>
         <h1 className="mt-5 text-2xl font-bold tracking-tight">
@@ -120,7 +120,7 @@ export function WaitingRoom() {
             type="button"
             onClick={() => void check()}
             disabled={checking}
-            className="mt-5 h-11 rounded-full bg-[#007aff] px-6 text-sm font-bold text-white disabled:opacity-50"
+            className="mt-5 h-11 rounded-full bg-[var(--primary)] px-6 text-sm font-bold text-white disabled:opacity-50"
           >
             다시 확인
           </button>

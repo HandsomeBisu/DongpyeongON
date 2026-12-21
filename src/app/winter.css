@@ -1,0 +1,145 @@
+.winter-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("/winter/forest.svg") center bottom / max(100%, 52rem)
+      clamp(10rem, 20vw, 22rem) no-repeat,
+    radial-gradient(ellipse at 50% 35%, #f5fbfc, transparent 70%),
+    linear-gradient(#d6ebf0, #edf7fa 70%, #d0eaef);
+}
+
+/* Translate two seamless tiles behind the content, including in fullscreen. */
+.snowfall {
+  pointer-events: none;
+  overflow: hidden;
+}
+.snowfall::before,
+.snowfall::after {
+  --fall: 360px;
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--fall)) -40px 0;
+  background: url("/winter/snow.svg") repeat;
+  background-size: auto var(--fall);
+  animation: snowfall 15s linear infinite;
+  opacity: 0.85;
+}
+.snowfall::after {
+  --fall: 240px;
+  background-position: 75px 40px;
+  animation-duration: 17s;
+  animation-delay: -9s;
+  opacity: 0.58;
+}
+@keyframes snowfall {
+  from {
+    transform: translate3d(-18px, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, calc(var(--fall) / 2), 0);
+  }
+  to {
+    transform: translate3d(-18px, var(--fall), 0);
+  }
+}
+.winter-sky::before {
+  filter: drop-shadow(0 1px 2px #5696ae66);
+}
+.winter-sky:has(~ .music-discovery) {
+  background: linear-gradient(#103337, #0d2329);
+}
+.winter-sky:has(~ .music-discovery)::before,
+.winter-sky:has(~ .music-discovery)::after {
+  opacity: 0.2;
+}
+.snow-off .snowfall::before,
+.snow-off .snowfall::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall::before,
+  .snowfall::after {
+    animation: none;
+  }
+}
+
+.hero-card {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 95%, #2c8991, transparent 55%),
+    linear-gradient(115deg, #073e3d, #075552 47%, #123c50);
+}
+.hero-card > .snowfall {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, #0003, #0005 35%, #000 68%);
+}
+.winter-village {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: url("/winter/village.svg") right bottom / 55% auto no-repeat;
+}
+.winter-banner {
+  position: relative;
+  min-height: min(32vw, 360px);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 14px 28px -12px #124e5659;
+}
+.winter-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/winter/lights.svg") right top / 42% auto no-repeat;
+}
+.winter-banner > .winter-text {
+  position: relative;
+  width: 52%;
+}
+.winter-banner-compact {
+  min-height: 12rem;
+}
+.winter-banner-compact .winter-village {
+  background-size: auto 95%;
+}
+.winter-banner-compact::before {
+  background-size: 26% auto;
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  .winter-banner:not(.winter-banner-compact) .winter-village {
+    background-size: 50% auto;
+  }
+}
+@media (max-width: 767px) {
+  .winter-banner:not(.winter-banner-compact) {
+    padding-bottom: min(48vw, 16rem);
+  }
+  .winter-banner > .winter-text {
+    width: 100%;
+  }
+  .winter-banner::before {
+    background-size: 46% auto;
+  }
+  .winter-banner .winter-village {
+    background-size: min(100%, 34rem) auto;
+  }
+  .winter-banner-compact .winter-village {
+    background-size: min(50%, 17rem) auto;
+  }
+  .winter-banner-compact {
+    min-height: 10rem;
+  }
+  .winter-banner > .snowfall {
+    mask-image: linear-gradient(#0004, #0005 48%, #000 78%);
+  }
+}
+@media (max-width: 480px) {
+  .winter-banner-compact {
+    padding-bottom: 28vw;
+  }
+  .winter-banner-compact .winter-village {
+    background-size: 68% auto;
+  }
+}

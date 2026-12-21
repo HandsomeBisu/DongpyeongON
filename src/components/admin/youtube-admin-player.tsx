@@ -4,7 +4,10 @@ import Image from "next/image";
 import Script from "next/script";
 import { Expand, ListMusic, Minimize2, Music2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SONG_REQUEST_LIMIT } from "@/lib/request-window";
+import {
+  PlaybackIntermission,
+  type Intermission,
+} from "@/components/admin/playback-intermission";
 import {
   canSkipAfterHalf,
   getIntermissionKind,
@@ -15,11 +18,6 @@ import {
 } from "@/lib/youtube-playback";
 import type { SongRequestRecord } from "@/types/spotify";
 import type { YouTubePlayer } from "@/types/youtube-iframe";
-
-type Intermission = {
-  next: SongRequestRecord;
-  kind: ReturnType<typeof getIntermissionKind>;
-};
 
 export function YouTubeAdminPlayer({ queue, onTrackCompleted, onActiveChange }: {
   queue: SongRequestRecord[];
@@ -291,15 +289,26 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted, onActiveChange }: 
     <>
       <Script src="https://www.youtube.com/iframe_api" strategy="afterInteractive" onReady={() => { if (window.YT?.Player) setSdkReady(true); }} onError={() => setMessage("YouTube 플레이어를 불러오지 못했어요.")} />
       <section ref={shellRef} onPointerMove={revealControls} onPointerDown={revealControls} className={`flex flex-col overflow-hidden bg-[#141414] text-white shadow-xl ${isFullscreen ? "relative h-dvh w-screen" : "mb-5 gap-3 rounded-3xl p-3 sm:p-4"}`}>
-        <div className={`flex items-center justify-between gap-3 ${isFullscreen ? "absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/85 via-black/50 to-transparent px-4 pb-10 pt-4 sm:px-6" : ""}`}>
-          <div className="min-w-0"><h2 className="truncate text-lg font-bold sm:text-xl">{upNext ? "잠시 후 다음 곡" : current?.name ?? "재생 중인 곡이 없어요"}</h2><p className="truncate text-sm text-white/60">{upNext ? `${upNext.name} · ${upNext.artists}` : current?.artists ?? "승인된 목록을 재생해 보세요."}</p></div>
+        <div className={`flex items-center justify-between gap-3 ${isFullscreen ? "absolute inset-x-0 top-0 z-30 px-4 pb-10 pt-4 sm:px-6" : ""} ${isFullscreen && !upNext ? "bg-gradient-to-b from-black/85 via-black/50 to-transparent" : ""}`}>
+          <div className="min-w-0">
+            {(!isFullscreen || !upNext) && (
+              <>
+                <h2 className="truncate text-lg font-bold sm:text-xl">
+                  {upNext ? "잠시 후 다음 곡" : current?.name ?? "재생 중인 곡이 없어요"}
+                </h2>
+                <p className="truncate text-sm text-white/60">
+                  {upNext ? `${upNext.name} · ${upNext.artists}` : current?.artists ?? "승인된 목록을 재생해 보세요."}
+                </p>
+              </>
+            )}
+          </div>
           <button type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? "전체화면 닫기" : "전체화면으로 보기"} className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20">{isFullscreen ? <Minimize2 size={18} /> : <Expand size={18} />}</button>
         </div>
         <div className={`flex min-h-0 flex-1 items-center justify-center ${isFullscreen ? "absolute inset-x-0 top-0 transition-[bottom] duration-500 ease-out motion-reduce:transition-none" : ""}`} style={isFullscreen ? { bottom: controlsVisible ? controlsHeight : 0 } : undefined}>
-          <div className={`@container relative overflow-hidden bg-black ${isFullscreen ? "h-full w-full" : "aspect-video w-full max-w-[1600px] rounded-xl"}`} aria-label="YouTube 영상 플레이어">
+          <div className={`relative overflow-hidden bg-black ${isFullscreen ? "h-full w-full" : "aspect-video w-full max-w-[1600px] rounded-xl"}`} aria-label="YouTube 영상 플레이어">
             <div ref={hostRef} className="pointer-events-none absolute inset-0" />
             <div aria-hidden="true" className="absolute inset-0 z-10 bg-transparent" />
-            {intermission && <PlaybackIntermission kind={intermission.kind} />}
+            {intermission && <PlaybackIntermission {...intermission} />}
           </div>
         </div>
         <div ref={controlsRef} inert={isFullscreen && !controlsVisible} className={isFullscreen ? `absolute inset-x-0 bottom-0 z-30 flex flex-col gap-3 bg-[#101820] px-4 py-3 transition-transform duration-500 ease-out motion-reduce:transition-none sm:px-6 sm:py-4 ${controlsVisible ? "translate-y-0" : "pointer-events-none translate-y-full"}` : "flex flex-col gap-3"}>
@@ -329,42 +338,6 @@ export function YouTubeAdminPlayer({ queue, onTrackCompleted, onActiveChange }: 
         </div>
         {isFullscreen && <div className="pointer-events-none absolute bottom-3 right-4 z-40 flex items-center gap-2 rounded-xl bg-white/90 px-3 py-2 text-[#171719] shadow-lg sm:bottom-4 sm:right-6"><span className="text-xs font-semibold tracking-tight">Powered by. DPS Team</span><Image src="https://assets.dpsteam.kr/brend/D-Black.png" alt="DPS Team" width={84} height={32} className="h-5 w-auto object-contain" /></div>}
       </section>
-    </>
-  );
-}
-
-function PlaybackIntermission({ kind }: { kind: Intermission["kind"] }) {
-  return (
-    <>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-40 h-1 bg-white/20 sm:h-1.5">
-        <div
-          className="h-full origin-left animate-[intermission-countdown_linear_both] bg-[#64d2ff] motion-reduce:[animation-timing-function:steps(5,end)]"
-          style={{ animationDuration: `${INTERMISSION_DURATION_MS}ms` }}
-        />
-      </div>
-      <div className="absolute inset-0 z-20 flex items-center justify-center gap-[5cqw] bg-[#101820] px-[6cqw] text-white">
-        {kind === "ad" ? (
-          <div className="text-center">
-            <h3 className="break-keep text-[clamp(2rem,8cqw,7rem)] leading-none font-black">광고 영역</h3>
-            <p className="mt-3 break-keep text-[clamp(0.875rem,2.75cqw,2rem)] text-white/75">현재 표시할 광고가 없어요.</p>
-          </div>
-        ) : (
-          <>
-            <div className="min-w-0">
-              <p className="text-[clamp(0.75rem,2.2cqw,1.75rem)] font-bold text-[#64d2ff]">신청곡 신청 안내</p>
-              <h3 className="mt-2 break-keep text-[clamp(1.5rem,6cqw,5.5rem)] leading-tight font-black">
-                하루 최대 <span className="whitespace-nowrap text-[#64d2ff]">{SONG_REQUEST_LIMIT * 2}곡</span> 신청 가능
-              </h3>
-              <p className="mt-2 break-keep text-[clamp(0.75rem,2.2cqw,1.75rem)] text-white/80">
-                QR코드를 스캔해 신청하세요.
-              </p>
-              <p className="mt-1 text-[clamp(0.6875rem,1.8cqw,1.375rem)] text-[#64d2ff]">dpon.dpsteam.kr/music</p>
-            </div>
-            <Image src="/music-request-qr.svg" alt="DongpyeongON 신청곡 페이지 QR코드" width={440} height={440} unoptimized className="size-[clamp(4.5rem,25cqw,22rem)] shrink-0 rounded-lg bg-white p-[1cqw]" />
-          </>
-        )}
-        <span className="sr-only">{INTERMISSION_DURATION_MS / 1_000}초 후 다음 곡이 재생됩니다.</span>
-      </div>
     </>
   );
 }

@@ -11,13 +11,14 @@ import {
   Music2,
   Plus,
   Search,
-  Sparkles,
+  Snowflake,
   UserRound,
   X,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ListSkeleton } from "@/components/ui/skeleton";
+import { SnowToggle } from "@/components/winter-theme";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { SONG_REQUEST_LIMIT } from "@/lib/request-window";
 import type { SongRequestRecord, SpotifyTrack } from "@/types/spotify";
@@ -271,9 +272,9 @@ export function MusicDiscovery() {
   }
 
   return (
-    <div className="min-h-screen bg-black p-2 text-white sm:p-3">
-      <main className="min-h-[calc(100vh-1.5rem)] overflow-hidden rounded-[14px] bg-linear-to-b from-[#282828] via-[#151515] to-[#121212]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-[#121212]/75 px-4 backdrop-blur-2xl sm:px-6">
+    <div className="music-discovery min-h-screen text-white">
+      <main className="min-h-screen">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-[#0d2329]/90 px-3 backdrop-blur-2xl sm:gap-3 sm:px-6">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3.5 py-2.5 text-xs font-bold text-white hover:scale-[1.02] hover:border-white/30 hover:bg-white/12 sm:px-4"
@@ -309,14 +310,17 @@ export function MusicDiscovery() {
               }}
               disabled={!user}
               placeholder={
-                user ? "노래 또는 아티스트 검색" : "로그인 후 검색할 수 있어요"
+                user ? "노래 또는 아티스트 검색" : "로그인 후 검색"
               }
               className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-[#6a6a6a]"
             />
           </form>
+          <div className="ml-auto">
+            <SnowToggle />
+          </div>
           <Link
             href={user ? "/mypage" : "/login"}
-            className="ml-auto hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-black hover:scale-105 md:block"
+            className="hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-black hover:scale-105 md:block"
           >
             {user ? profile?.name || "마이페이지" : "학교 계정으로 로그인"}
           </Link>
@@ -329,21 +333,21 @@ export function MusicDiscovery() {
           </Link>
         </header>
         <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <section className="page-enter relative mt-4 overflow-hidden rounded-2xl bg-linear-to-br from-[#1db954] via-[#178544] to-[#123d2c] p-6 sm:p-8">
-            <div className="absolute -right-16 -top-20 size-64 rounded-full bg-[#1ed760]/25 blur-3xl" />
-            <div className="relative max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.16em] text-white/70">
-                <Sparkles size={14} />
-                Dongpyeong lunch music
+          <section className="page-enter hero-card winter-banner mt-6 rounded-3xl border border-white/10 px-6 py-9 sm:px-9 lg:px-12">
+            <div aria-hidden="true" className="winter-village" />
+            <div aria-hidden="true" className="snowfall" />
+            <div className="winter-text">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.16em] text-[#ffdf97] sm:text-xs">
+                <Snowflake size={17} />
+                Christmas Radio
               </span>
-              <h1 className="mt-4 text-3xl font-black tracking-[-.04em] sm:text-5xl">
-                점심시간에 듣고 싶은 노래,
+              <h1 className="mt-4 break-keep text-[clamp(1.45rem,6.8vw,2.5rem)] leading-tight font-extrabold tracking-[-.04em] md:text-[clamp(1.6rem,3.5vw,2.75rem)]">
+                점심시간에 듣고 싶은
                 <br />
-                이제 신청해 보세요.
+                노래를 신청해 보세요
               </h1>
-              <p className="mt-4 text-sm leading-6 text-white/75 sm:text-base">
-                Spotify에서 노래를 검색하고, 듣고 싶은 곡을 방송부에
-                보내보세요.
+              <p className="mt-4 break-keep text-sm leading-6 text-white/85 sm:text-base">
+                Spotify에서 찾은 노래를 방송부에 보내보세요.
               </p>
             </div>
           </section>

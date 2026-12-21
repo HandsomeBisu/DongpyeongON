@@ -40,7 +40,7 @@ export function SuspendedAccount() {
   if (!suspension) return null;
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#f5f5f7] px-5 py-12">
+    <main className="grid min-h-dvh place-items-center px-5 py-12">
       <section className="page-enter w-full max-w-lg rounded-[30px] border border-black/5 bg-white p-6 shadow-[0_18px_60px_rgba(0,0,0,0.10)] sm:p-9">
         <div className="grid size-16 place-items-center rounded-[22px] bg-red-50 text-[#ff3b30]">
           <ShieldAlert size={32} strokeWidth={2.2} />
@@ -68,11 +68,11 @@ export function SuspendedAccount() {
               {dateFormatter.format(suspension.startsAt)}
               <br />~ {dateFormatter.format(suspension.endsAt)}
             </dd>
-            <p className="mt-2 text-sm font-bold text-[#007aff]">{remaining}</p>
+            <p className="mt-2 text-sm font-bold text-[var(--primary)]">{remaining}</p>
           </div>
         </dl>
         {isInvalidNameSuspension(suspension) && (
-          <Link href="/suspended/name" className="mt-6 flex h-12 items-center justify-center rounded-2xl bg-[#007aff] px-5 text-sm font-bold text-white hover:bg-[#0066d6]">
+          <Link href="/suspended/name" className="mt-6 flex h-12 items-center justify-center rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-white hover:bg-[var(--primary-strong)]">
             올바른 이름으로 수정하기
           </Link>
         )}

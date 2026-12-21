@@ -71,7 +71,7 @@ export function VerifyEmailPanel() {
   const verifying = state === "verifying";
 
   return (
-    <main className="flex min-h-[calc(100dvh-112px)] flex-col bg-[#fbfbfc] px-5 text-[#171719]">
+    <main className="flex min-h-[calc(100dvh-112px)] flex-col px-5 text-[#171719]">
       <header className="flex h-20 shrink-0 items-center justify-between sm:h-24 sm:px-1">
         <BrandLogo />
         <Link
@@ -85,7 +85,7 @@ export function VerifyEmailPanel() {
       <section className="flex flex-1 items-center justify-center py-10 sm:-translate-y-5">
         <div className="page-enter w-full max-w-[410px] text-center">
           <span
-            className={`mx-auto grid size-16 place-items-center rounded-[22px] ${success ? "bg-[#e8f8ed] text-[#28a745]" : "bg-[#edf5ff] text-[#007aff]"}`}
+            className={`mx-auto grid size-16 place-items-center rounded-[22px] ${success ? "bg-[#e8f8ed] text-[#28a745]" : "bg-[#edf5ff] text-[var(--primary)]"}`}
           >
             {success ? (
               <CircleCheck size={30} />
@@ -95,7 +95,7 @@ export function VerifyEmailPanel() {
               <MailCheck size={29} />
             )}
           </span>
-          <p className="mt-6 text-xs font-bold tracking-[.14em] text-[#007aff]">
+          <p className="mt-6 text-xs font-bold tracking-[.14em] text-[var(--primary)]">
             EMAIL VERIFICATION
           </p>
           <h1 className="mt-3 text-[27px] font-bold leading-[1.32] tracking-[-.04em] sm:text-[32px]">
@@ -145,7 +145,7 @@ export function VerifyEmailPanel() {
                   setError(null);
                 }}
                 placeholder={`이메일 주소@${SCHOOL_EMAIL_DOMAIN}`}
-                className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[#007aff]/60 focus:shadow-[0_0_0_4px_rgba(0,122,255,.09)]"
+                className="h-13 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-sm outline-none placeholder:text-[#aaaab2] focus:border-[var(--primary)]/60 focus:shadow-[0_0_0_4px_rgba(8,107,91,.09)]"
               />
               <label className="sr-only" htmlFor="verification-code">
                 6자리 인증 코드
@@ -163,7 +163,7 @@ export function VerifyEmailPanel() {
                   setError(null);
                 }}
                 placeholder="000000"
-                className="h-15 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-center text-xl font-bold tracking-[.28em] outline-none placeholder:text-[#c7c7cc] focus:border-[#007aff]/60 focus:shadow-[0_0_0_4px_rgba(0,122,255,.09)]"
+                className="h-15 w-full rounded-full border border-[#d7d7dc] bg-white px-5 text-center text-xl font-bold tracking-[.28em] outline-none placeholder:text-[#c7c7cc] focus:border-[var(--primary)]/60 focus:shadow-[0_0_0_4px_rgba(8,107,91,.09)]"
               />
               <button
                 disabled={verifying}

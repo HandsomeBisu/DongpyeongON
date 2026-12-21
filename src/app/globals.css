@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f2f2f7;
-  --foreground: #1c1c1e;
+  --background: #eaf5f7;
+  --foreground: #17373c;
   --surface: #ffffff;
   --sidebar: #f2f2f7;
-  --primary: #007aff;
-  --primary-strong: #0066d6;
-  --muted: #6e6e73;
-  --border: rgb(60 60 67 / 14%);
+  --primary: #086b5b;
+  --primary-strong: #075348;
+  --berry: #cc3047;
+  --muted: #516973;
+  --border: rgb(39 97 105 / 14%);
   --hover: rgb(118 118 128 / 10%);
 }
 
@@ -26,9 +27,8 @@ body {
   overflow-x: clip;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(circle at 50% -20%, #fff 0, transparent 36rem),
-    var(--background);
+  isolation: isolate;
+  background: var(--background);
   color: var(--foreground);
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -61,16 +61,12 @@ button:not(:disabled) {
 }
 
 .ios-card {
-  border: 1px solid rgb(60 60 67 / 10%);
-  background: rgb(255 255 255 / 88%);
+  border: 1px solid rgb(255 255 255 / 85%);
+  background: rgb(255 255 255 / 94%);
   border-radius: 22px;
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 3%),
-    0 12px 32px rgb(0 0 0 / 4%);
-  backdrop-filter: blur(24px) saturate(160%);
-}
-.hero-card {
-  background: linear-gradient(135deg, #0a84ff 0%, #1677e8 48%, #5e5ce6 100%);
+    0 1px 3px rgb(23 76 88 / 6%),
+    0 10px 32px rgb(23 76 88 / 6%);
 }
 .ios-card-interactive:hover {
   transform: translateY(-3px) scale(1.006);
@@ -79,15 +75,9 @@ button:not(:disabled) {
     0 18px 38px rgb(0 0 0 / 7%);
 }
 .glass-bar {
-  background: rgb(248 248 250 / 78%);
-  border-bottom: 1px solid rgb(60 60 67 / 12%);
-  backdrop-filter: blur(28px) saturate(180%);
-}
-
-@keyframes intermission-countdown {
-  to {
-    transform: scaleX(0);
-  }
+  background: rgb(251 255 255 / 92%);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(22px);
 }
 
 @keyframes ios-enter {
