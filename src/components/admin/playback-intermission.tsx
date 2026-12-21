@@ -40,16 +40,11 @@ export function PlaybackIntermission({ kind, next }: Intermission) {
               <p className={styles.url}>dpon.dpsteam.kr/music</p>
             </>
           ) : (
-            <>
-              <h3 className={styles.greeting}>
-                Merry
-                <br />
-                Christmas!
-              </h3>
-              <p className={styles.description}>
-                동평중 친구들, 따뜻한 크리스마스 보내요!
-              </p>
-            </>
+            <h3 className={styles.greeting}>
+              Merry
+              <br />
+              Christmas!
+            </h3>
           )}
           <div className={styles.next}>
             <span>
